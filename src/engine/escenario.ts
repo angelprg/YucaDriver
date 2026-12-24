@@ -14,12 +14,16 @@ export interface Pista {
   direccional?: 'izq' | 'der';
 }
 export interface Vista { x: number; z: number; d: number }
-export interface Aviso { texto: string; tono: 'rojo' | 'verde' | 'azul' | 'oscuro'; en: string | [number, number, number]; de: number; a: number }
+/** Zona que debe quedar completa en pantalla, de z0 (lejos) a z1 (cerca). La distancia se calcula. */
+export interface Encuadre { x: number; z0: number; z1: number }
+export interface Aviso { texto: string; tono: 'rojo' | 'verde' | 'azul' | 'oscuro' | 'senal'; en: string | [number, number, number]; de: number; a: number; lado?: Lado }
+/** Hacia dónde se extiende la etiqueta desde su punto; así no lo tapa en ninguna pantalla. */
+export type Lado = 'izq' | 'der';
 
 export interface Clip {
   dura: number;
   pistas: Record<string, Pista>;
-  camara: [t: number, v: Vista][];
+  camara: [t: number, v: Vista | Encuadre][];
   avisos?: Aviso[];
   eventos?: [t: number, f: () => void][];
   /** Personaje cuya ruta se dibuja con una flecha. */
@@ -32,8 +36,8 @@ export interface Mundo {
   actores: Record<string, Auto | Persona>;
   intro: Clip;
   resultados: Record<string, Clip>;
-  /** Zona que debe verse completa mientras se responde: de z0 (lejos) a z1 (cerca). */
-  encuadre: { x: number; z0: number; z1: number };
+  /** Zona visible mientras se responde. */
+  encuadre: Encuadre;
   /** Avisos fijos mientras se responde. */
   avisos: Aviso[];
   /** Regresa luces y objetos a su estado inicial. */
@@ -58,7 +62,7 @@ export class Escenario {
   private cortar: (() => void) | null = null;
   private previo = 0;
   private alTocar: ((p: Vector3) => void) | null = null;
-  private etiquetas: { el: HTMLElement; pos: () => Vector3 }[] = [];
+  private etiquetas: { el: HTMLElement; pos: () => Vector3; lado?: Lado }[] = [];
   private cuadro: ((dt: number) => void) | null = null;
   private mundo: Mundo | null = null;
   private sacudida = 0;
@@ -114,15 +118,15 @@ export class Escenario {
     this.detener();
     m.inicio?.();
     this.colocar(this.preparar(m.intro), m.intro.dura, 0);
-    if (encuadrar) this.encuadrar(m.encuadre);
+    if (encuadrar) this.vista = this.encuadrar(m.encuadre);
   }
 
   /** Aleja la cámara lo necesario para mostrar la zona entre la barra y el panel. */
-  private encuadrar({ x, z0, z1 }: Mundo['encuadre']) {
+  private encuadrar({ x, z0, z1 }: Encuadre): Vista {
     const h = this.lienzo.parentElement!.clientHeight;
     const visible = Math.max(150, h - this.margenMeta - this.techoMeta - 24);
     const tan = 2 * Math.tan(MathUtils.degToRad(this.camara.fov / 2));
-    this.vista = { x, z: (z0 + z1) / 2, d: ((z1 - z0) * Math.sin(ELEVACION) * h) / (tan * visible) };
+    return { x, z: (z0 + z1) / 2, d: ((z1 - z0) * Math.sin(ELEVACION) * h) / (tan * visible) };
   }
 
   private preparar(c: Clip): Record<string, PistaLista> {
@@ -159,7 +163,7 @@ export class Escenario {
     }
   }
 
-  private vistaEn(cs: Clip['camara'], t: number): Vista {
+  private vistaEn(cs: [number, Vista][], t: number): Vista {
     let i = 0;
     while (i < cs.length - 2 && t > cs[i + 1][0]) i++;
     const [t0, a] = cs[i];
@@ -173,6 +177,7 @@ export class Escenario {
     this.detener();
     const pistas = this.preparar(c);
     const inicio = { ...this.vista };
+    const camara = c.camara.map(([k, v]): [number, Vista] => [k, 'd' in v ? v : this.encuadrar(v)]);
     const eventos = [...(c.eventos ?? [])];
     const avisos = (c.avisos ?? []).map((a) => ({ a, quitar: null as null | (() => void) }));
     let t = 0;
@@ -189,7 +194,7 @@ export class Escenario {
       t += dt * this.velocidad;
       while (eventos.length && t >= eventos[0][0]) eventos.shift()![1]();
       this.colocar(pistas, Math.min(t, c.dura), dt * this.velocidad);
-      const v = this.vistaEn(c.camara, t);
+      const v = this.vistaEn(camara, t);
       const u = reducirMovimiento() ? 1 : MathUtils.smoothstep(t, 0, 0.9);
       this.vista = { x: MathUtils.lerp(inicio.x, v.x, u), z: MathUtils.lerp(inicio.z, v.z, u), d: MathUtils.lerp(inicio.d, v.d, u) };
       for (const x of avisos) {
@@ -198,7 +203,7 @@ export class Escenario {
           const en = x.a.en;
           x.quitar = this.etiquetar(crearAviso(x.a), typeof en === 'string'
             ? () => this.junto(en)
-            : () => new Vector3(...en));
+            : () => new Vector3(...en), x.a.lado);
         } else if (!ver && x.quitar) {
           x.quitar();
           x.quitar = null;
@@ -237,8 +242,8 @@ export class Escenario {
     };
   }
 
-  etiquetar(el: HTMLElement, pos: () => Vector3): () => void {
-    const e = { el, pos };
+  etiquetar(el: HTMLElement, pos: () => Vector3, lado?: Lado): () => void {
+    const e = { el, pos, lado };
     this.capa.append(el);
     this.etiquetas.push(e);
     return () => {
@@ -278,10 +283,11 @@ export class Escenario {
     this.sol.position.set(x - 24, 42, z - 15);
     c.updateMatrixWorld();
     const p = new Vector3();
-    for (const { el, pos } of this.etiquetas) {
+    for (const { el, pos, lado } of this.etiquetas) {
       p.copy(pos()).project(c);
       const medio = el.offsetWidth / 2 + 8;
-      const px = MathUtils.clamp(((p.x + 1) / 2) * w, medio, w - medio);
+      const corre = lado ? (lado === 'izq' ? -1 : 1) * (medio - 4) : 0;
+      const px = MathUtils.clamp(((p.x + 1) / 2) * w + corre, medio, w - medio);
       el.style.transform = `translate(${px}px, ${((1 - p.y) / 2) * h}px) translate(-50%, -50%)`;
     }
     this.r.render(this.escena, c);

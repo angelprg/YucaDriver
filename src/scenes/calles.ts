@@ -2,13 +2,16 @@ import { Group } from 'three';
 import { crearMateriales, type Materiales } from '../engine/materiales';
 import * as Z from '../engine/piezas';
 
+/** Límite lejano del encuadre para que el semáforo del cruce se vea completo. */
+export const LUZ = -12.5;
+
 let mats: Materiales | null = null;
 export const materiales = () => (mats ??= crearMateriales());
 
 const COLORES = ['#e8a33d', '#d9694a', '#4d9aa8', '#e6c65a', '#c86f8a', '#7fae7a'];
 
 /** Casas, palmeras y flamboyanes en las cuatro manzanas. */
-export function entorno(g: Group, hx: number, hz: number, semilla: number) {
+export function entorno(g: Group, hx: number, hz: number, semilla: number, esquinaLibre = false) {
   const r = Z.semilla(semilla);
   let n = 0;
   for (const sx of [-1, 1]) {
@@ -19,14 +22,16 @@ export function entorno(g: Group, hx: number, hz: number, semilla: number) {
     g.add(Z.casa(sx * (hx + 17), hz + 21, 10, COLORES[n++ % COLORES.length], (-sx * Math.PI) / 2));
     for (const z of [-hz - 6, -hz - 20, -hz - 34, hz + 6.5, hz + 17, hz + 28]) {
       const x = sx * (hx + 4 + r() * 0.6);
-      g.add(r() < 0.5 ? Z.palmera(x, z, 4.6 + r() * 1.6, r) : Z.arbol(x + sx, z, r, r() < 0.6));
+      const planta = r() < 0.5 ? Z.palmera(x, z, 4.6 + r() * 1.6, r) : Z.arbol(x + sx, z, r, r() < 0.6);
+      // Junto al alto, un árbol taparía el letrero.
+      if (!(esquinaLibre && sx === 1 && z === hz + 6.5)) g.add(planta);
       g.add(Z.arbusto(sx * (hx + 6.4 + r() * 3), z + 3 + r() * 2, 0.9 + r() * 0.5));
     }
   }
 }
 
 /** Cruce de una avenida con camellón (norte-sur) y una calle de doble sentido. */
-export function cruce(carriles: number, semilla: number) {
+export function cruce(carriles: number, semilla: number, vueltaContinua = false) {
   const m = materiales();
   const g = new Group();
   const hx = 0.75 + 3.5 * carriles;
@@ -48,6 +53,7 @@ export function cruce(carriles: number, semilla: number) {
     g.add(Z.continua(m, -s * (hx + 7.2), s * 2, 0.45, 4));
     g.add(Z.continua(m, s * (hx + 38), 0, 60, 0.16, m.amarillo));
   }
-  entorno(g, hx, hz, semilla);
+  if (vueltaContinua) g.add(Z.senalVueltaContinua(hx + 3, alto));
+  entorno(g, hx, hz, semilla, vueltaContinua);
   return { g, m, hx, hz, pasoZ, alto };
 }

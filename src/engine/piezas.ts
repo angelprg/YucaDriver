@@ -1,6 +1,6 @@
 import {
-  BoxGeometry, BufferGeometry, CapsuleGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute,
-  Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, Shape, ShapeGeometry, SphereGeometry,
+  BoxGeometry, BufferGeometry, CanvasTexture, CapsuleGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute,
+  Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, Shape, ShapeGeometry, SphereGeometry, SRGBColorSpace,
   Vector3, type Material,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -293,6 +293,7 @@ export function semaforo(x: number, z: number, brazo: number): Semaforo {
     return { id, mat, c };
   });
   caja.position.set(brazo, 5.4, z + 0.2);
+  caja.scale.setScalar(1.45);
   caja.rotation.x = -0.35; // hacia la cámara, para que se lea
   g.add(caja);
   sombra(g);
@@ -302,6 +303,45 @@ export function semaforo(x: number, z: number, brazo: number): Semaforo {
 }
 
 const tronco = liso('#8b6a4a', 0.95);
+/** Letrero de vuelta continua a la derecha con el formato del art. 316, de tamaño exagerado para que se lea en el celular. */
+export function senalVueltaContinua(x: number, z: number): Group {
+  const cv = document.createElement('canvas');
+  [cv.width, cv.height] = [800, 480];
+  const c = cv.getContext('2d')!;
+  c.fillStyle = '#fff';
+  c.fillRect(0, 0, 800, 480);
+  c.strokeStyle = c.fillStyle = '#17191c';
+  c.lineWidth = 18;
+  c.strokeRect(20, 20, 760, 440);
+  c.lineWidth = 48;
+  c.beginPath();
+  c.moveTo(310, 265);
+  c.lineTo(310, 190);
+  c.quadraticCurveTo(310, 135, 365, 135);
+  c.lineTo(440, 135);
+  c.stroke();
+  c.beginPath();
+  c.moveTo(430, 55);
+  c.lineTo(540, 135);
+  c.lineTo(430, 215);
+  c.fill();
+  c.textAlign = 'center';
+  c.font = '800 88px Poppins, sans-serif';
+  c.fillText('VUELTA', 400, 345, 700);
+  c.fillText('CONTINUA', 400, 432, 700);
+  const t = new CanvasTexture(cv);
+  t.colorSpace = SRGBColorSpace;
+  t.anisotropy = 8;
+  const g = new Group();
+  g.add(malla(new CylinderGeometry(0.09, 0.09, 3.2, 10), liso('#8b9095', 0.5, 0.5), x, 1.6, z));
+  const placa = malla(new BoxGeometry(4.4, 2.64, 0.1), liso('#8b9095'), x, 3.6, z + 0.1);
+  const cara = malla(new PlaneGeometry(4.4, 2.64), new MeshBasicMaterial({ map: t, toneMapped: false }), 0, 0, 0.06);
+  placa.add(cara);
+  placa.rotation.x = -0.6;
+  g.add(placa);
+  return sombra(g);
+}
+
 export function arbol(x: number, z: number, r: () => number, flamboyan: boolean): Group {
   const g = new Group();
   const tonos = flamboyan ? ['#e4491f', '#f0662a', '#d23a1a'] : ['#3f6f2b', '#4d8032', '#5a8f3a'];

@@ -1,11 +1,11 @@
-import type { Clip, Mundo, Vista } from '../engine/escenario';
+import type { Clip, Mundo } from '../engine/escenario';
 import * as Z from '../engine/piezas';
 import type { P } from '../engine/trayecto';
-import { cruce } from './calles';
+import { cruce, LUZ } from './calles';
 
 /** D04: vuelta continua a la derecha con semáforo en rojo. Solo evalúa el alto previo. */
 export function vuelta(): Mundo {
-  const { g, hx, alto } = cruce(3, 12);
+  const { g, hx, alto } = cruce(3, 12, true);
   const [D, frente] = [9.5, alto + 2.6];
   const luz = Z.semaforo(hx + 1.2, -6.2, D - 1.5);
   const actores = { tu: Z.auto('#1f62d6'), amarillo: Z.auto('#f0b323') };
@@ -14,7 +14,7 @@ export function vuelta(): Mundo {
   const antes: P = [D, 18.8];
   const giro: P[] = [[D, 60], [D, 30], [D, 16], [D, 10], [10.1, 6], [12.2, 3.2], [16, 2.1], [22, 2], [60, 2]];
   const hasta: P = [22, 2];
-  const camara: [number, Vista][] = [[0, { x: 8, z: 11, d: 52 }], [3, { x: 8.5, z: 8, d: 50 }], [6, { x: 10, z: 6, d: 50 }]];
+  const camara: Clip['camara'] = [[0, { x: 9, z0: LUZ, z1: 21.5 }], [2.4, { x: 10.5, z0: LUZ, z1: 18.5 }]];
 
   const mal = (dura: number, tu: Clip['pistas'][string]['claves'], texto: string, amarillo = 3): Clip => ({
     dura,
@@ -31,10 +31,11 @@ export function vuelta(): Mundo {
     grupo: g,
     actores,
     inicio: () => luz.luz('rojo'),
-    encuadre: { x: 6.5, z0: -11, z1: 21.5 },
+    encuadre: { x: 8, z0: LUZ, z1: 21.5 },
     avisos: [
       { texto: 'Tú', tono: 'azul', en: 'tu', de: 0, a: 0 },
-      { texto: 'Rojo', tono: 'rojo', en: [D - 6, 5.4, -6], de: 0, a: 0 },
+      { texto: 'Rojo', tono: 'rojo', en: [D - 2.5, 5.4, -6], de: 0, a: 0 },
+      { texto: 'Vuelta continua', tono: 'senal', en: [hx + 0.9, 3.6, alto], de: 0, a: 0, lado: 'der' },
     ],
     intro: {
       dura: 2.8,
@@ -42,7 +43,7 @@ export function vuelta(): Mundo {
         tu: { ruta: giro, direccional: 'der', claves: [[0, [D, 46]], [2.8, antes], [3.6, [D, 14]]] },
         amarillo: { ruta: giro, direccional: 'der', claves: [[0, [D, frente]], [0.9, [D, frente]], [2.8, [11.2, 4.3]], [3.6, [16, 2.1]]] },
       },
-      camara: [[0, { x: 6, z: 25, d: 52 }], [2.8, { x: 7, z: 9.5, d: 58 }]],
+      camara: [[0, { x: 7, z0: LUZ, z1: 40 }], [2.8, { x: 8, z0: LUZ, z1: 21.5 }]],
       avisos: [{ texto: 'Tú', tono: 'azul', en: 'tu', de: 0.3, a: 2.8 }],
     },
     resultados: {
@@ -82,7 +83,7 @@ export function vuelta(): Mundo {
 
 /** D13: el auto de adelante va de frente, así que hay que esperar el verde detrás de él. */
 export function vueltaOcupada(): Mundo {
-  const { g, hx, alto } = cruce(3, 17);
+  const { g, hx, alto } = cruce(3, 17, true);
   const [D, C, frente] = [9.5, 6, alto + 2.6];
   const luz = Z.semaforo(hx + 1.2, -6.2, D - 1.5);
   const actores = { tu: Z.auto('#1f62d6'), amarillo: Z.auto('#f0b323') };
@@ -96,7 +97,7 @@ export function vueltaOcupada(): Mundo {
   const recta: P[] = [[D, 60], [D, 20], [D, -10], [D, -60]];
   const quieto: Clip['pistas'][string] = { ruta: recta, claves: [[0, [D, frente]], [9, [D, frente]]] };
   const hasta: P = [22, 2];
-  const camara: [number, Vista][] = [[0, { x: 8, z: 16, d: 58 }], [3.6, { x: 8, z: 14, d: 58 }], [6.4, { x: 9, z: 8, d: 56 }]];
+  const camara: Clip['camara'] = [[0, { x: 9, z0: LUZ, z1: 27 }], [3.6, { x: 9, z0: LUZ, z1: 25 }], [6, { x: 10.5, z0: LUZ, z1: 19 }]];
 
   const mal = (dura: number, tu: Clip['pistas'][string]['claves'], de: number): Clip => ({
     dura,
@@ -110,11 +111,12 @@ export function vueltaOcupada(): Mundo {
     grupo: g,
     actores,
     inicio: () => luz.luz('rojo'),
-    encuadre: { x: 6.5, z0: -11, z1: 27 },
+    encuadre: { x: 8, z0: LUZ, z1: 27 },
     avisos: [
       { texto: 'Tú', tono: 'azul', en: 'tu', de: 0, a: 0 },
-      { texto: 'Va de frente', tono: 'oscuro', en: [-1, 0, frente], de: 0, a: 0 },
-      { texto: 'Rojo', tono: 'rojo', en: [D - 6, 5.4, -6], de: 0, a: 0 },
+      { texto: 'Va de frente', tono: 'oscuro', en: [D - 1.1, 0, frente], de: 0, a: 0 },
+      { texto: 'Rojo', tono: 'rojo', en: [D - 2.5, 5.4, -6], de: 0, a: 0 },
+      { texto: 'Vuelta continua', tono: 'senal', en: [hx + 0.9, 3.6, alto], de: 0, a: 0, lado: 'der' },
     ],
     intro: {
       dura: 3,
@@ -122,7 +124,7 @@ export function vueltaOcupada(): Mundo {
         tu: { ruta: giro, direccional: 'der', claves: [[0, [D, 52]], [3, antes], [4, [D, 21]]] },
         amarillo: { ruta: recta, claves: [[0, [D, 30]], [2, [D, frente]], [9, [D, frente]]] },
       },
-      camara: [[0, { x: 6, z: 28, d: 56 }], [3, { x: 7, z: 12, d: 62 }]],
+      camara: [[0, { x: 7, z0: LUZ, z1: 44 }], [3, { x: 8, z0: LUZ, z1: 27 }]],
       avisos: [
         { texto: 'Tú', tono: 'azul', en: 'tu', de: 0.3, a: 3 },
         { texto: 'Va de frente', tono: 'oscuro', en: 'amarillo', de: 0.3, a: 3 },

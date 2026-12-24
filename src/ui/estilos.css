@@ -27,7 +27,7 @@ button.texto { min-height: 46px; padding: 8px 12px; font-weight: 700; text-decor
 
 .cartel { align-self: center; margin: calc(9dvh + env(safe-area-inset-top)) 16px 0; padding: 12px 24px; border-radius: 14px; background: var(--sol); font-size: clamp(38px, 12vw, 52px); line-height: 1.05; letter-spacing: -.02em; transform: rotate(-2deg); box-shadow: 0 6px 0 #17191c55; text-align: center; }
 .cartel.chico { font-size: 28px; padding: 9px 20px; }
-.escena .cartel { margin-top: 14px; }
+.escena .cartel { position: absolute; left: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); margin: 0; max-width: calc(100% - 136px); text-align: left; }
 .escena.bien .cartel { background: var(--verde); color: #fff; }
 .escena.mal .cartel { background: var(--rojo); color: #fff; }
 
@@ -72,7 +72,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round
 .saltar { margin: auto 14px calc(18px + env(safe-area-inset-bottom)) auto; min-height: 44px; padding: 8px 18px; border-radius: 22px; background: var(--tinta); color: #fff; font-weight: 700; }
 
 .aviso { padding: 5px 14px; border-radius: 20px; border: 3px solid #fff; color: #fff; font-weight: 700; font-size: 15px; white-space: nowrap; box-shadow: 0 3px 8px #0005; }
-.escena .cartel.chico { font-size: 24px; }
+.escena .cartel.chico { font-size: 21px; padding: 8px 16px; }
+.aviso.senal { background: #fff; color: var(--tinta); border-color: var(--tinta); }
 .aviso.rojo { background: var(--rojo); } .aviso.verde { background: var(--verde); } .aviso.azul { background: var(--azul); } .aviso.oscuro { background: var(--tinta); }
 .letra { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--tinta); color: #fff; font-weight: 800; font-size: 20px; border: 3px solid #fff; }
 .letra.elegida { background: var(--sol); color: var(--tinta); border-color: var(--tinta); }

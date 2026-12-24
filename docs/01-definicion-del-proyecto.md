@@ -62,6 +62,8 @@ El reglamento **acumula** puntos hasta 9. El juego muestra lo mismo como cuenta 
 
 **Respuestas válidas adicionales:** si el reglamento permite más de una conducta, la pregunta puede tener dos respuestas válidas. Ambas cuentan como acierto y no restan puntos. Ejemplo: en D04, esperar el verde es válido porque el art. 251 dice que la vuelta continua en rojo no es obligatoria.
 
+**Señalización visible:** la escena muestra todo lo que hace falta para decidir. El semáforo queda siempre a la vista, sin letreros encima. En las vueltas continuas hay un letrero; es una ayuda visual del juego, porque el art. 251 permite la maniobra sin exigir señal. Su formato (rectángulo horizontal blanco con letras, símbolo y filete negros) sigue el art. 316.
+
 ## 5. Selector de criterio legal
 
 Cada situación lleva una etiqueta: **C** (clara), **G** (solo hay discrepancia en la gravedad o la sanción) o **A** (texto ambiguo o que exige interpretación).
@@ -137,7 +139,7 @@ Se supera un nivel al terminar las 8 situaciones con al menos 1 punto. La califi
 | D01 | G | Solo puedes ir a 65 km/h en el Periférico; elige carril | 236 II (−3) | ✓ C: derecho | A: izquierdo · B: central |
 | D02 | C | Transporte escolar detenido con luces de advertencia | 257 XIII (−1) | ✓ Esperar detrás | Adelantarlo despacio · Adelantarlo si no ves niños · Adelantarlo antes de que bajen |
 | D03 | C | Elige dónde estacionarte según la distancia a la intersección | 265 I (−1) | ✓ A: a 16 m | B: a 14 m · C: a 10 m · D: a 5 m |
-| D04 | C | Vuelta a la derecha con semáforo en rojo, sin peatones | 308 I (−3) | ✓ Detenerte, observar a ambos lados y girar · ✓ Esperar el verde para dar vuelta (también válida, art. 251) | Girar sin detenerte, por ser vuelta continua · Girar detrás del auto que ya hizo su alto |
+| D04 | C | Vuelta a la derecha con semáforo en rojo y letrero de vuelta continua, sin peatones | 308 I (−3) | ✓ Detenerte, observar a ambos lados y girar · ✓ Esperar el verde para dar vuelta (también válida, art. 251) | Girar sin detenerte, por ser vuelta continua · Girar detrás del auto que ya hizo su alto |
 | D05 | C | Avería en una carretera de un solo sentido: ¿dónde colocas los dispositivos? | 262 I (−1) | ✓ Tres, a 150, 100 y 50 m hacia atrás | Tres, a 50, 30 y 10 m · Uno, a 150 m · Dos, a 100 y 50 m |
 | D06 | C | Semáforo con rojo intermitente | 308 III (−1) | ✓ Alto, verificar y continuar | Solo reducir la velocidad · Seguir si no viene nadie · Detenerte después de la línea |
 | D07 | C | Te pasaste de tu salida en una vía de circulación continua | 221 (−1) | ✓ Seguir y volver por una ruta permitida | Reversa de 30 m · Reversa de 10 m · Reversa con luces intermitentes |
@@ -146,7 +148,7 @@ Se supera un nivel al terminar las 8 situaciones con al menos 1 punto. La califi
 | D10 | A | Lluvia fuerte y poca visibilidad en avenida de 60 | 195, con apoyo del 237 (−3) | ✓ Reducir la velocidad según la visibilidad | Mantener 60 porque es el límite · Mantener 60 con luces intermitentes · Mantener 60 porque conoces la vía |
 | D11 | C | Tu calle termina en una intersección "T" sin señales y viene un auto por la transversal | 247 IV (−1) | ✓ Cederle el paso | Entrar porque llegaste antes · Entrar porque giras a la derecha · Avanzar para que frene |
 | D12 | C | Un obstáculo bloquea tu carril en calle de dos sentidos y viene un auto de frente | 227 (−1) | ✓ Esperar, cederle el paso y luego rodear | Rodear primero · Rodear al mismo tiempo que él pasa · Avanzar para que él se detenga |
-| D13 | C | Quieres dar vuelta a la derecha en rojo, pero el auto de adelante va de frente | 251, párrafo posterior a la fracción IV (−1) | ✓ Esperar detrás de él hasta el verde | Rodearlo y girar, por ser vuelta continua · Rodearlo solo si no viene nadie · Esperar unos segundos y rodearlo |
+| D13 | C | Hay letrero de vuelta continua a la derecha y quieres girar en rojo, pero el auto de adelante va de frente | 251, párrafo posterior a la fracción IV (−1) | ✓ Esperar detrás de él hasta el verde | Rodearlo y girar, por ser vuelta continua · Rodearlo solo si no viene nadie · Esperar unos segundos y rodearlo |
 
 **Balance:** Fácil 10 C y 2 G; Medio 11 C, 1 G y 1 A; Difícil 10 C, 1 G y 2 A. Siempre hay al menos 8 situaciones por partida.
 

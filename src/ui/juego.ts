@@ -53,8 +53,10 @@ export class Juego {
     this.ui.className = clase;
     this.ui.innerHTML = html;
     const panel = this.ui.querySelector<HTMLElement>('.panel');
-    this.e.panel = panel ? panel.offsetHeight : 0;
-    this.e.cabecera = clase.startsWith('escena') ? 128 : clase === 'pregunta' ? 72 : 0;
+    const escena = clase.startsWith('escena');
+    // Durante un clip, el título y "Saltar" van abajo para no tapar el semáforo.
+    this.e.panel = panel ? panel.offsetHeight : escena ? 92 : 0;
+    this.e.cabecera = escena || clase === 'pregunta' ? 72 : 0;
     const t = this.ui.querySelector<HTMLElement>(enfocar);
     if (t) {
       t.tabIndex = -1;
@@ -237,8 +239,8 @@ export class Juego {
     for (const a of m.avisos) {
       const en = a.en;
       this.limpiar.push(this.e.etiquetar(this.crearAviso(a), typeof en === 'string'
-        ? () => m.actores[en].position.clone().add(new Vector3(-3.8, 0, 0))
-        : () => new Vector3(...en)));
+        ? () => m.actores[en].position.clone().add(new Vector3(-1.1, 0, 0))
+        : () => new Vector3(...en), a.lado ?? 'izq'));
     }
 
     // Carriles tocables sobre el pavimento.

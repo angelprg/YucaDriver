@@ -145,7 +145,7 @@ export const SITUACIONES: Situacion[] = [
     etiqueta: 'C',
     tipo: 'decision',
     titulo: 'Vuelta a la derecha en rojo',
-    pregunta: 'Quieres dar vuelta a la derecha y el semáforo está en rojo. ¿Qué haces?',
+    pregunta: 'Quieres dar vuelta a la derecha. Hay letrero de vuelta continua y el semáforo está en rojo. ¿Qué haces?',
     escena: 'vuelta',
     opciones: [
       {
@@ -196,7 +196,7 @@ export const SITUACIONES: Situacion[] = [
     etiqueta: 'C',
     tipo: 'decision',
     titulo: 'Auto adelante en rojo',
-    pregunta: 'Quieres dar vuelta a la derecha en rojo, pero el auto de adelante va de frente. ¿Qué haces?',
+    pregunta: 'Hay vuelta continua a la derecha y quieres girar en rojo, pero el auto de adelante va de frente. ¿Qué haces?',
     escena: 'vuelta-ocupada',
     opciones: [
       {
