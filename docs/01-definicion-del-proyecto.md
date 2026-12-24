@@ -1,6 +1,6 @@
 # YucaDriver: definición del proyecto
 
-**Estado: pendiente de aprobación.** No se ha escrito código del juego.
+**Estado: plan aprobado.** Etapa 1 (prototipo con F01, M01 y D04) lista para revisión.
 
 Fuente jurídica única: Reglamento de la Ley de Tránsito y Vialidad del Estado de Yucatán, última reforma D.O. 26-mayo-2025 (en adelante, RLTV).
 

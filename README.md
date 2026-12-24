@@ -1,0 +1,24 @@
+# YucaDriver
+
+Juego educativo en 3D para celular vertical: decide en situaciones viales y conoce el fundamento en el Reglamento de la Ley de Tránsito y Vialidad del Estado de Yucatán. No oficial y sin valor de asesoría jurídica.
+
+**Estado:** prototipo (etapa 1) con tres situaciones: F01, M01 y D04.
+
+```bash
+npm install
+npm run dev           # desarrollo
+npm test              # reglas y citas contra el reglamento
+npm run build         # sitio estático en dist/
+npm run build:single  # un solo HTML en dist-single/
+```
+
+| Carpeta | Contenido |
+|---|---|
+| `src/content` | Situaciones e infracciones con cita, página, gravedad y multa |
+| `src/game` | Puntos, suspensión, criterios legales y guardado local |
+| `src/engine` | Cámara, animación y piezas 3D dibujadas por código |
+| `src/scenes` | Escenas y animación de cada respuesta |
+| `src/ui` | Pantallas y sonido |
+| `docs` | Definición del proyecto y contradicciones del reglamento |
+
+`tests/fixtures/reglamento-paginas.json` contiene el texto del PDF por página. Las pruebas verifican que cada cita exista literalmente en la página indicada.
