@@ -6,7 +6,7 @@ import { cruce, LUZ } from './calles';
 
 /** D04: vuelta continua a la derecha con semáforo en rojo. Solo evalúa el alto previo. */
 export function vuelta(): Mundo {
-  const { g, hx, alto } = cruce(3, 12, (x, z) => granMuseo(x + 13.5, -z - 11.5), true);
+  const { g, hx, alto } = cruce(3, 12, (x, z) => granMuseo(x + 10.2, -z - 9.2), true);
   const [D, frente] = [9.5, alto + 2.6];
   const luz = Z.semaforo(hx + 1.2, -6.2, D - 1.5);
   const actores = { tu: Z.auto('#1f62d6'), amarillo: Z.auto('#f0b323') };
@@ -32,7 +32,6 @@ export function vuelta(): Mundo {
     grupo: g,
     actores,
     inicio: () => luz.luz('rojo'),
-    lugar: { nombre: 'Gran Museo del Mundo Maya', vista: { x: hx + 13, z: -13, d: 74, e: 33 } },
     encuadre: { x: 8, z0: LUZ, z1: 21.5 },
     avisos: [
       { texto: 'Tú', tono: 'azul', en: 'tu', de: 0, a: 0 },
@@ -85,7 +84,7 @@ export function vuelta(): Mundo {
 
 /** D13: el auto de adelante va de frente, así que hay que esperar el verde detrás de él. */
 export function vueltaOcupada(): Mundo {
-  const { g, hx, alto } = cruce(3, 17, (x, z) => casasCamara(x + 11.5, -z - 10), true);
+  const { g, hx, alto } = cruce(3, 17, (x, z) => casasCamara(x + 9.6, -z - 8.6), true);
   const [D, C, frente] = [9.5, 6, alto + 2.6];
   const luz = Z.semaforo(hx + 1.2, -6.2, D - 1.5);
   const actores = { tu: Z.auto('#1f62d6'), amarillo: Z.auto('#f0b323') };
@@ -113,7 +112,6 @@ export function vueltaOcupada(): Mundo {
     grupo: g,
     actores,
     inicio: () => luz.luz('rojo'),
-    lugar: { nombre: 'Casas Cámara', vista: { x: hx + 10.5, z: -13, d: 62, e: 33 } },
     encuadre: { x: 8, z0: LUZ, z1: 27 },
     avisos: [
       { texto: 'Tú', tono: 'azul', en: 'tu', de: 0, a: 0 },

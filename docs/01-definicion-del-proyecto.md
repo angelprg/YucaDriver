@@ -62,7 +62,7 @@ El reglamento **acumula** puntos hasta 9. El juego muestra lo mismo como cuenta 
 
 **Respuestas válidas adicionales:** si el reglamento permite más de una conducta, la pregunta puede tener dos respuestas válidas. Ambas cuentan como acierto y no restan puntos. Ejemplo: en D04, esperar el verde es válido porque el art. 251 dice que la vuelta continua en rojo no es obligatoria.
 
-**Lugares emblemáticos:** cada escena recrea un sitio de Mérida y lo presenta con una toma corta y su nombre, una vez por partida.
+**Lugares emblemáticos:** cada escena recrea un sitio de Mérida. No se nombra ni se le hace un acercamiento: el jugador lo reconoce por sí mismo.
 
 | Escena | Lugar |
 |---|---|

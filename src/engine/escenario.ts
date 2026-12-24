@@ -13,8 +13,7 @@ export interface Pista {
   claves: Clave[];
   direccional?: 'izq' | 'der';
 }
-/** Hacia dónde mira la cámara, a qué distancia y con qué inclinación en grados. */
-export interface Vista { x: number; z: number; d: number; e?: number }
+export interface Vista { x: number; z: number; d: number }
 /** Zona que debe quedar completa en pantalla, de z0 (lejos) a z1 (cerca). La distancia se calcula. */
 export interface Encuadre { x: number; z0: number; z1: number }
 export interface Aviso { texto: string; tono: 'rojo' | 'verde' | 'azul' | 'oscuro' | 'senal'; en: string | [number, number, number]; de: number; a: number; lado?: Lado }
@@ -43,17 +42,13 @@ export interface Mundo {
   avisos: Aviso[];
   /** Regresa luces y objetos a su estado inicial. */
   inicio?(): void;
-  /** Sitio real en que se inspira la escena, y la toma con que se presenta. */
-  lugar: { nombre: string; vista: Vista };
   carriles?: { id: string; x: number; z: number; ancho: number; largo: number }[];
 }
 
 export const reducirMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const INCLINACION = 57;
-const ELEVACION = MathUtils.degToRad(INCLINACION);
+const ELEVACION = MathUtils.degToRad(57);
 const mezclar = (a: Vista, b: Vista, u: number): Vista => ({
   x: MathUtils.lerp(a.x, b.x, u), z: MathUtils.lerp(a.z, b.z, u), d: MathUtils.lerp(a.d, b.d, u),
-  e: MathUtils.lerp(a.e ?? INCLINACION, b.e ?? INCLINACION, u),
 });
 
 interface PistaLista { ruta: Trayecto; ts: number[]; ss: number[]; pista: Pista }
@@ -230,9 +225,6 @@ export class Escenario {
     return { fin, saltar: terminar };
   }
 
-  /** Corta directo a una vista, sin transición. */
-  mirar(v: Vista) { this.vista = v; }
-
   detener() {
     this.cortar?.();
     this.cuadro = null;
@@ -249,7 +241,7 @@ export class Escenario {
     let t = 0;
     this.cuadro = (dt) => {
       if (!reducirMovimiento()) t += dt;
-      this.vista = { x: v.x + Math.sin(t * 0.16) * 2.4, z: v.z + Math.cos(t * 0.13) * 1.8, d: v.d, e: v.e };
+      this.vista = { x: v.x + Math.sin(t * 0.16) * 2.4, z: v.z + Math.cos(t * 0.13) * 1.8, d: v.d };
     };
   }
 
@@ -283,12 +275,11 @@ export class Escenario {
     this.techo += (this.techoMeta - this.techo) * k;
     const { clientWidth: w, clientHeight: h } = this.lienzo.parentElement!;
     if (!w || !h) return;
-    const { x, z, d, e = INCLINACION } = this.vista;
-    const inclina = MathUtils.degToRad(e);
+    const { x, z, d } = this.vista;
     this.sacudida = Math.max(0, this.sacudida - dt);
     const s = this.sacudida * 0.7;
     const c = this.camara;
-    c.position.set(x + (Math.random() - 0.5) * s, d * Math.sin(inclina), z + d * Math.cos(inclina) + (Math.random() - 0.5) * s);
+    c.position.set(x + (Math.random() - 0.5) * s, d * Math.sin(ELEVACION), z + d * Math.cos(ELEVACION) + (Math.random() - 0.5) * s);
     c.lookAt(x, 0, z);
     c.setViewOffset(w, h, 0, (this.margen - this.techo) / 2, w, h);
     this.sol.target.position.set(x, 0, z);

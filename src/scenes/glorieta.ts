@@ -55,7 +55,6 @@ function base() {
 function escena(rutaTu: P[], rojo: Pista, resultados: Record<string, Clip>): Mundo {
   return {
     ...base(),
-    lugar: { nombre: 'Monumento a la Patria', vista: { x: 0, z: 0, d: 34, e: 34 } },
     encuadre: { x: 5, z0: -7, z1: 36 },
     avisos: [{ texto: 'Tú', tono: 'azul', en: 'tu', de: 0, a: 0 }],
     carriles: [

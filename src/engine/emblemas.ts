@@ -264,6 +264,7 @@ export function palacioCanton(x: number, z: number): Group {
   const oeste = pabellon(w / 2);
   oeste.rotation.y = -Math.PI / 2;
   g.add(pabellon(d / 2), oeste);
+  g.scale.setScalar(0.78);
   g.position.set(x, 0.2, z);
   return fundir(g);
 }
@@ -298,6 +299,7 @@ export function casasCamara(x: number, z: number): Group {
     c.position.x = s * 4.3;
     g.add(c);
   }
+  g.scale.setScalar(0.8);
   g.position.set(x, 0.2, z);
   return fundir(g);
 }
@@ -332,6 +334,7 @@ export function granMuseo(x: number, z: number): Group {
     tronco.rotation.z = -s * 0.2;
     g.add(tronco);
   }
+  g.scale.setScalar(0.72);
   g.position.set(x, 0.2, z);
   return fundir(g);
 }

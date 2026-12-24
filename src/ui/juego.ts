@@ -2,7 +2,7 @@ import { Mesh, MeshBasicMaterial, PlaneGeometry, Vector3 } from 'three';
 import { INFRACCIONES } from '../content/infracciones';
 import { SITUACIONES } from '../content/situaciones';
 import type { Cita, Criterio, Infraccion, Nivel, Opcion, Situacion } from '../content/types';
-import { Escenario, type Aviso, type Clip, type Mundo, type Pista } from '../engine/escenario';
+import { Escenario, type Aviso, type Clip } from '../engine/escenario';
 import { flecha } from '../engine/piezas';
 import { Trayecto } from '../engine/trayecto';
 import { cargar, guardar } from '../game/guardado';
@@ -40,9 +40,6 @@ export class Juego {
   private indice = 0;
   private historial: { s: Situacion; o: Opcion }[] = [];
   private limpiar: (() => void)[] = [];
-  /** Lugares ya presentados en esta partida. */
-  private vistos = new Set<string>();
-
   constructor(lienzo: HTMLCanvasElement, capa: HTMLElement, private ui: HTMLElement) {
     this.e = new Escenario(lienzo, capa);
     S.sonido.activo = this.g.sonido;
@@ -157,7 +154,6 @@ export class Juego {
     this.nivel = nivel;
     this.licencia = R.licenciaNueva();
     this.historial = [];
-    this.vistos.clear();
     this.indice = 0;
     this.cola = R.elegirSituaciones(SITUACIONES, nivel, this.g.criterio);
     this.pantalla('portada', `
@@ -218,22 +214,10 @@ export class Juego {
     return sigue;
   }
 
-  /** Toma de llegada con el nombre del lugar, una vez por partida. */
-  private async presentar(m: Mundo): Promise<boolean> {
-    const { nombre, vista } = m.lugar;
-    if (this.vistos.has(nombre)) return true;
-    this.vistos.add(nombre);
-    this.e.mirar({ ...vista, d: vista.d * 1.12 });
-    const quietos = Object.fromEntries(Object.entries(m.intro.pistas).map(([id, p]): [string, Pista] =>
-      [id, { ruta: p.ruta, claves: [[0, p.claves[0][1]], [9, p.claves[0][1]]] }]));
-    return this.ver({ dura: 2.8, pistas: quietos, camara: [[0, { ...vista, d: vista.d * 1.08 }], [2.8, vista]] }, esc(nombre), 'neutro');
-  }
-
   private async situacion() {
     const s = this.cola[this.indice];
     const m = mundo(s.escena);
     this.e.cargar(m);
-    if (!(await this.presentar(m))) return;
     if (await this.ver(m.intro, esc(s.titulo), 'neutro')) this.preguntar(s);
   }
 

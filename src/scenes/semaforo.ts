@@ -6,7 +6,7 @@ import { cruce, LUZ } from './calles';
 
 /** F01: avenida con semáforo en rojo. */
 export function semaforo(): Mundo {
-  const { g, hx, alto } = cruce(2, 7, (x, z) => palacioCanton(x + 11.5, -z - 11));
+  const { g, hx, alto } = cruce(2, 7, (x, z) => palacioCanton(x + 10, -z - 9.3));
   const [x, frente] = [6, alto + 2.6];
   const luz = Z.semaforo(hx + 1.2, -6.2, x - 1);
   const actores = { tu: Z.auto('#1f62d6'), blanco: Z.auto('#f1f0ec') };
@@ -22,7 +22,6 @@ export function semaforo(): Mundo {
     grupo: g,
     actores,
     inicio: () => luz.luz('rojo'),
-    lugar: { nombre: 'Palacio Cantón', vista: { x: hx + 10, z: -13, d: 62, e: 33 } },
     encuadre: { x: 4.4, z0: LUZ, z1: 21.5 },
     avisos: [
       { texto: 'Tú', tono: 'azul', en: 'tu', de: 0, a: 0 },
