@@ -1,6 +1,6 @@
 # YucaDriver: definición del proyecto
 
-**Estado: plan aprobado.** Etapa 1 (prototipo con F01, M01 y D04) en revisión. **Cambio del 24-dic-2026:** una sola infracción por pregunta; se replantearon las 36 situaciones.
+**Estado: plan aprobado.** Etapa 1 (prototipo con F01, M01, M02, M13, D04 y D13) en revisión. **Cambio del 24-dic-2026:** una sola infracción por pregunta; se replantearon las situaciones y se agregaron variantes (M13 y D13).
 
 Fuente jurídica única: Reglamento de la Ley de Tránsito y Vialidad del Estado de Yucatán, última reforma D.O. 26-mayo-2025 (en adelante, RLTV).
 
@@ -18,7 +18,7 @@ Juego web en 3D con cámara aérea inclinada, en español y para celular vertica
 | Criterio legal | Se elige al inicio entre tres modos (sección 5) |
 | Dificultad | Por complejidad de la regla, no por gravedad |
 | Recuperación | Cada nivel representa un año; al empezarlo vuelves a 9 puntos |
-| Contenido | 36 situaciones, 12 por nivel; cada partida usa 8 |
+| Contenido | 38 situaciones: 12 en Fácil, 13 en Medio y 13 en Difícil; cada partida usa 8 |
 | Una infracción por pregunta | Cada pregunta evalúa una sola regla. Todas sus opciones incorrectas cometen esa misma infracción y la escena no mezcla temas |
 | Descuento | Según la gravedad de esa infracción |
 | Art. 195 | Solo se aplica cuando la imprudencia es el tema de la situación |
@@ -68,9 +68,9 @@ Cada situación lleva una etiqueta: **C** (clara), **G** (solo hay discrepancia 
 
 | Modo | Incluye | Situaciones | Qué ve el jugador |
 |---|---|---|---|
-| **Estricto** | C | 29 | Solo reglas sin conflicto detectado |
-| **Criterio fijo** | C + G | 33 | Si difiere la gravedad, manda el Anexo I, con aviso |
-| **Completo** | C + G + A | 36 | Además, los textos ambiguos, con la lectura usada y la alternativa |
+| **Estricto** | C | 31 | Solo reglas sin conflicto detectado |
+| **Criterio fijo** | C + G | 35 | Si difiere la gravedad, manda el Anexo I, con aviso |
+| **Completo** | C + G + A | 38 | Además, los textos ambiguos, con la lectura usada y la alternativa |
 
 - Para que la diferencia se note, cada partida incluye **todas** las situaciones G o A que el modo permita en ese nivel; el resto se sortea.
 - El desbloqueo de niveles se comparte entre modos, para que puedas compararlos sin repetir el avance.
@@ -117,7 +117,7 @@ Se supera un nivel al terminar las 8 situaciones con al menos 1 punto. La califi
 | ID | Tipo | Situación | Infracción evaluada | Correcta | Incorrectas |
 |---|---|---|---|---|---|
 | M01 | C | Glorieta de 2 carriles; saldrás a la derecha (caso del video) | 231 I y III (−1) | ✓ B: derecho | A: izquierdo |
-| M02 | C | Glorieta de 3 carriles; irás a la izquierda | 231 II y III (−1) | ✓ A: izquierdo | B: central · C: derecho |
+| M02 | C | Glorieta de 2 carriles; darás vuelta a la izquierda | 231 III (−1) | ✓ A: izquierdo | B: derecho |
 | M03 | C | Cruce sin señales, calles iguales; llega un auto por tu derecha | 242 III (−1) | ✓ Cederle el paso | Pasar primero · Avanzar despacio sin cederle · Hacerle señas de que espere y pasar |
 | M04 | C | Semáforo verde, pero no hay espacio adelante | 219 (−1) | ✓ Esperar antes de la intersección | Avanzar porque está en verde · Avanzar y esperar dentro · Avanzar aunque la parte trasera quede en el cruce |
 | M05 | C | Semáforo verde, pero el agente te da la espalda (alto) | 306 I (−1) | ✓ Obedecer al agente | Seguir porque está en verde · Reducir y seguir · Detenerte un momento y seguir sin su señal |
@@ -128,6 +128,7 @@ Se supera un nivel al terminar las 8 situaciones con al menos 1 punto. La califi
 | M10 | C | Girarás por un cruce marcado de ciclovía y pasa un ciclista | 241 (−3) | ✓ Detenerte y cederle el paso | Girar antes que él · Reducir y pasar frente a él · Avanzar para que se detenga |
 | M11 | G | ¿A qué velocidad circulas en avenida con camellón, sin señal de velocidad? | 236 III (−3 o S) | ✓ 55 km/h | 70 km/h (−3) · 75 km/h (−3) · 85 km/h (S) |
 | M12 | A | Vuelta a la izquierda, de calle de un sentido (3 carriles) a otra de un sentido | 250 II b (−1) | ✓ A: izquierdo | B: central · C: derecho |
+| M13 | C | Glorieta de 2 carriles; seguirás de frente | 231 I y III (sin falta posible) | ✓ A: izquierdo · ✓ B: derecho | Ninguna: el reglamento permite ambos carriles |
 
 ### Difícil: excepciones y distancias
 
@@ -145,8 +146,9 @@ Se supera un nivel al terminar las 8 situaciones con al menos 1 punto. La califi
 | D10 | A | Lluvia fuerte y poca visibilidad en avenida de 60 | 195, con apoyo del 237 (−3) | ✓ Reducir la velocidad según la visibilidad | Mantener 60 porque es el límite · Mantener 60 con luces intermitentes · Mantener 60 porque conoces la vía |
 | D11 | C | Tu calle termina en una intersección "T" sin señales y viene un auto por la transversal | 247 IV (−1) | ✓ Cederle el paso | Entrar porque llegaste antes · Entrar porque giras a la derecha · Avanzar para que frene |
 | D12 | C | Un obstáculo bloquea tu carril en calle de dos sentidos y viene un auto de frente | 227 (−1) | ✓ Esperar, cederle el paso y luego rodear | Rodear primero · Rodear al mismo tiempo que él pasa · Avanzar para que él se detenga |
+| D13 | C | Quieres dar vuelta a la derecha en rojo, pero el auto de adelante va de frente | 251, párrafo posterior a la fracción IV (−1) | ✓ Esperar detrás de él hasta el verde | Rodearlo y girar, por ser vuelta continua · Rodearlo solo si no viene nadie · Esperar unos segundos y rodearlo |
 
-**Balance:** Fácil 10 C y 2 G; Medio 10 C, 1 G y 1 A; Difícil 9 C, 1 G y 2 A. Siempre hay al menos 8 situaciones por partida.
+**Balance:** Fácil 10 C y 2 G; Medio 11 C, 1 G y 1 A; Difícil 10 C, 1 G y 2 A. Siempre hay al menos 8 situaciones por partida.
 
 ## 8. Reglas del juego que no vienen del reglamento
 
@@ -170,14 +172,14 @@ Se indicarán en "Cómo se juega" para no confundirlas con la ley:
 
 ## 10. Etapas
 
-1. **Prototipo:** motor, licencia, fundamento y tres situaciones (F01, M01 y D04). **Aquí revisas el aspecto y el ritmo antes de continuar.**
+1. **Prototipo:** motor, licencia, fundamento y las primeras situaciones (F01, M01, M02, M13, D04 y D13). **Aquí revisas el aspecto y el ritmo antes de continuar.**
 2. **Nivel Fácil completo** y los tres modos.
 3. **Niveles Medio y Difícil.**
 4. **Revisión jurídica, rendimiento en celular y publicación.** Publicar en GitHub Pages se te consultará aparte.
 
 ## 11. Criterios de aceptación
 
-- Las 36 situaciones se juegan completas y tienen una sola respuesta correcta.
+- Las 38 situaciones se juegan completas y tienen una respuesta principal; las alternativas válidas están marcadas y fundamentadas.
 - Cada opción incorrecta tiene artículo, gravedad y puntos, y todas las de una pregunta comparten artículo. Una prueba automática lo verifica.
 - Una prueba automática confirma que cada cita textual existe en el reglamento.
 - Otra prueba confirma descuentos, suspensión, etiquetas por modo y desbloqueo.

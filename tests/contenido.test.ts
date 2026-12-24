@@ -24,8 +24,8 @@ describe('situaciones', () => {
       expect(s.opciones.some((o) => o.tambienValida && o.infraccion)).toBe(false);
       const faltas = s.opciones.flatMap((o) => (o.infraccion ? [INFRACCIONES[o.infraccion]] : []));
       expect(faltas.every(Boolean)).toBe(true);
-      // Una sola regla por pregunta: no se mezclan artículos entre opciones.
-      expect(new Set(faltas.map((f) => f.articulo.match(/Art\. (\d+)/)![1])).size).toBe(1);
+      // Una sola regla por pregunta. Sin faltas solo si el reglamento permite todas las opciones.
+      expect(new Set(faltas.map((f) => f.articulo.match(/Art\. (\d+)/)![1])).size).toBeLessThanOrEqual(1);
       if (s.tipo === 'decision') expect(s.opciones).toHaveLength(4);
       if (s.etiqueta !== 'C') expect(s.aviso).toBeTruthy();
     });

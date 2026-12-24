@@ -35,4 +35,37 @@ export const INFRACCIONES: Record<string, Infraccion> = {
       },
     ],
   },
+  '231-III': {
+    articulo: 'Art. 231, fracción III',
+    conducta: 'Dar vuelta a la izquierda en la glorieta desde el carril derecho',
+    gravedad: 'leve',
+    multa: null,
+    citas: [
+      {
+        ref: 'Art. 231, fracción III, inciso a (carril derecho)',
+        texto: 'Circular al derredor de la glorieta continuando de frente, y',
+        pagina: 100,
+      },
+      {
+        ref: 'Art. 231, fracción III, inciso b (carril derecho)',
+        texto:
+          'Circular al derredor de la glorieta, para incorporarse a una calle transversal a la derecha.',
+        pagina: 100,
+      },
+    ],
+  },
+  '251-espera': {
+    articulo: 'Art. 251, párrafo posterior a la fracción IV',
+    conducta: 'No esperar el verde detrás de un vehículo que va de frente',
+    gravedad: 'leve',
+    multa: null,
+    citas: [
+      {
+        ref: 'Art. 251, párrafo posterior a la fracción IV',
+        texto:
+          'si el conductor que transita adelante pretende continuar de frente, los conductores que le sigan en ese carril para dar vuelta a la derecha, deberán esperar a que el semáforo marque luz verde.',
+        pagina: 108,
+      },
+    ],
+  },
 };

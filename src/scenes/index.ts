@@ -1,9 +1,16 @@
 import type { Mundo } from '../engine/escenario';
-import { glorieta } from './glorieta';
+import { glorieta, glorietaFrente, glorietaIzquierda } from './glorieta';
 import { semaforo } from './semaforo';
-import { vuelta } from './vuelta';
+import { vuelta, vueltaOcupada } from './vuelta';
 
-const ESCENAS: Record<string, () => Mundo> = { semaforo, glorieta, vuelta };
+const ESCENAS: Record<string, () => Mundo> = {
+  semaforo,
+  glorieta,
+  'glorieta-frente': glorietaFrente,
+  'glorieta-izquierda': glorietaIzquierda,
+  vuelta,
+  'vuelta-ocupada': vueltaOcupada,
+};
 const hechas = new Map<string, Mundo>();
 
 export function mundo(id: string): Mundo {

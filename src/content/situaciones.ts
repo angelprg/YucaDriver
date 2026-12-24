@@ -71,6 +71,75 @@ export const SITUACIONES: Situacion[] = [
     ],
   },
   {
+    id: 'M02',
+    nivel: 'medio',
+    etiqueta: 'C',
+    tipo: 'carril',
+    titulo: 'Glorieta: vuelta a la izquierda',
+    pregunta: 'Vas a dar vuelta a la izquierda en la glorieta. ¿Qué carril tomas?',
+    escena: 'glorieta-izquierda',
+    opciones: [
+      {
+        id: 'A',
+        texto: 'Carril A, izquierdo',
+        infraccion: null,
+        explicacion: 'El carril izquierdo es el que permite rodear la glorieta para salir a la izquierda.',
+      },
+      {
+        id: 'B',
+        texto: 'Carril B, derecho',
+        infraccion: '231-III',
+        explicacion:
+          'Desde el carril derecho solo puedes salir a la derecha o continuar de frente. Si sigues girando, cruzas el camino de quien sale de frente desde el carril izquierdo.',
+      },
+    ],
+    fundamento: [
+      {
+        ref: 'Art. 231, fracción I, inciso b (carril izquierdo)',
+        texto:
+          'Circular al derredor de la glorieta, para incorporarse a una calle transversal a la izquierda o continuar de frente.',
+        pagina: 99,
+      },
+    ],
+  },
+  {
+    id: 'M13',
+    nivel: 'medio',
+    etiqueta: 'C',
+    tipo: 'carril',
+    titulo: 'Glorieta: seguir de frente',
+    pregunta: 'Vas a seguir de frente en la glorieta. ¿Qué carril tomas?',
+    escena: 'glorieta-frente',
+    opciones: [
+      {
+        id: 'A',
+        texto: 'Carril A, izquierdo',
+        infraccion: null,
+        explicacion: 'Para seguir de frente sirven los dos carriles. Lo importante es mantenerte en el tuyo hasta salir.',
+      },
+      {
+        id: 'B',
+        texto: 'Carril B, derecho',
+        infraccion: null,
+        tambienValida: true,
+        explicacion: 'Para seguir de frente sirven los dos carriles. Lo importante es mantenerte en el tuyo hasta salir.',
+      },
+    ],
+    fundamento: [
+      {
+        ref: 'Art. 231, fracción I, inciso b (carril izquierdo)',
+        texto:
+          'Circular al derredor de la glorieta, para incorporarse a una calle transversal a la izquierda o continuar de frente.',
+        pagina: 99,
+      },
+      {
+        ref: 'Art. 231, fracción III, inciso a (carril derecho)',
+        texto: 'Circular al derredor de la glorieta continuando de frente, y',
+        pagina: 100,
+      },
+    ],
+  },
+  {
     id: 'D04',
     nivel: 'dificil',
     etiqueta: 'C',
@@ -117,6 +186,49 @@ export const SITUACIONES: Situacion[] = [
         ref: 'Art. 251, párrafo posterior a la fracción IV',
         texto:
           'La vuelta continua a la derecha con precaución, en cruceros con semáforo en luz roja no es obligatoria,',
+        pagina: 108,
+      },
+    ],
+  },
+  {
+    id: 'D13',
+    nivel: 'dificil',
+    etiqueta: 'C',
+    tipo: 'decision',
+    titulo: 'Auto adelante en rojo',
+    pregunta: 'Quieres dar vuelta a la derecha en rojo, pero el auto de adelante va de frente. ¿Qué haces?',
+    escena: 'vuelta-ocupada',
+    opciones: [
+      {
+        id: 'esperar',
+        texto: 'Esperar detrás de él hasta que cambie a verde',
+        infraccion: null,
+        explicacion: 'Quien va de frente debe esperar el verde, y tú, que vas detrás en ese carril, también.',
+      },
+      {
+        id: 'continua',
+        texto: 'Rodearlo y girar, porque la vuelta es continua',
+        infraccion: '251-espera',
+        explicacion: 'La vuelta continua no te autoriza a rodear al auto de adelante. Si él va de frente, debes esperar el verde.',
+      },
+      {
+        id: 'nadie',
+        texto: 'Rodearlo y girar solo si no viene nadie',
+        infraccion: '251-espera',
+        explicacion: 'Que el cruce esté libre no cambia la regla: detrás de un auto que va de frente se espera el verde.',
+      },
+      {
+        id: 'segundos',
+        texto: 'Esperar unos segundos y rodearlo si no avanza',
+        infraccion: '251-espera',
+        explicacion: 'La espera termina cuando el semáforo cambia a verde, no después de unos segundos.',
+      },
+    ],
+    fundamento: [
+      {
+        ref: 'Art. 251, párrafo posterior a la fracción IV',
+        texto:
+          'si el conductor que transita adelante pretende continuar de frente, los conductores que le sigan en ese carril para dar vuelta a la derecha, deberán esperar a que el semáforo marque luz verde.',
         pagina: 108,
       },
     ],

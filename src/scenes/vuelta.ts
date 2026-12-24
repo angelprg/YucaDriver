@@ -79,3 +79,73 @@ export function vuelta(): Mundo {
     },
   };
 }
+
+/** D13: el auto de adelante va de frente, así que hay que esperar el verde detrás de él. */
+export function vueltaOcupada(): Mundo {
+  const { g, hx, alto } = cruce(3, 17);
+  const [D, C, frente] = [9.5, 6, alto + 2.6];
+  const luz = Z.semaforo(hx + 1.2, -6.2, D - 1.5);
+  const actores = { tu: Z.auto('#1f62d6'), amarillo: Z.auto('#f0b323') };
+  g.add(luz, ...Object.values(actores));
+
+  const antes: P = [D, 24.5];
+  const detras: P = [D, 20.4];
+  const fin: P[] = [[16, 2.1], [22, 2], [60, 2]];
+  const giro: P[] = [[D, 60], [D, 30], [D, 16], [D, 10], [10.1, 6], [12.2, 3.2], ...fin];
+  const rodea: P[] = [[D, 60], [D, 30], antes, [8.3, 20.6], [6.4, 17.2], [C, frente], [C, 10], [7, 6.4], [10, 3.7], ...fin];
+  const recta: P[] = [[D, 60], [D, 20], [D, -10], [D, -60]];
+  const quieto: Clip['pistas'][string] = { ruta: recta, claves: [[0, [D, frente]], [9, [D, frente]]] };
+  const hasta: P = [22, 2];
+  const camara: [number, Vista][] = [[0, { x: 8, z: 16, d: 58 }], [3.6, { x: 8, z: 14, d: 58 }], [6.4, { x: 9, z: 8, d: 56 }]];
+
+  const mal = (dura: number, tu: Clip['pistas'][string]['claves'], de: number): Clip => ({
+    dura,
+    flecha: { actor: 'tu', hasta },
+    pistas: { tu: { ruta: rodea, direccional: 'der', claves: tu }, amarillo: quieto },
+    camara,
+    avisos: [{ texto: 'Debías esperar el verde', tono: 'rojo', en: 'tu', de, a: dura }],
+  });
+
+  return {
+    grupo: g,
+    actores,
+    inicio: () => luz.luz('rojo'),
+    encuadre: { x: 6.5, z0: -11, z1: 27 },
+    avisos: [
+      { texto: 'Tú', tono: 'azul', en: 'tu', de: 0, a: 0 },
+      { texto: 'Va de frente', tono: 'oscuro', en: [-1, 0, frente], de: 0, a: 0 },
+      { texto: 'Rojo', tono: 'rojo', en: [D - 6, 5.4, -6], de: 0, a: 0 },
+    ],
+    intro: {
+      dura: 3,
+      pistas: {
+        tu: { ruta: giro, direccional: 'der', claves: [[0, [D, 52]], [3, antes], [4, [D, 21]]] },
+        amarillo: { ruta: recta, claves: [[0, [D, 30]], [2, [D, frente]], [9, [D, frente]]] },
+      },
+      camara: [[0, { x: 6, z: 28, d: 56 }], [3, { x: 7, z: 12, d: 62 }]],
+      avisos: [
+        { texto: 'Tú', tono: 'azul', en: 'tu', de: 0.3, a: 3 },
+        { texto: 'Va de frente', tono: 'oscuro', en: 'amarillo', de: 0.3, a: 3 },
+      ],
+    },
+    resultados: {
+      esperar: {
+        dura: 7.4,
+        eventos: [[3.4, () => luz.luz('verde')]],
+        flecha: { actor: 'tu', hasta },
+        pistas: {
+          tu: { ruta: giro, direccional: 'der', claves: [[0, antes], [1.5, detras], [4.5, detras], [6.6, [12.2, 3.2]], [7.8, [24, 2]]] },
+          amarillo: { ruta: recta, claves: [[0, [D, frente]], [3.8, [D, frente]], [5.6, [D, -4]], [7.8, [D, -34]]] },
+        },
+        camara,
+        avisos: [
+          { texto: 'Esperas detrás', tono: 'verde', en: 'tu', de: 1.2, a: 3.4 },
+          { texto: 'Verde: gira', tono: 'verde', en: 'tu', de: 3.6, a: 7.4 },
+        ],
+      },
+      continua: mal(5.2, [[0, antes], [2, [C, frente]], [2.6, [C, frente]], [4.3, [10, 3.7]], [5.4, [22, 2]]], 1),
+      nadie: mal(6.4, [[0, antes], [2.2, [C, frente]], [3.8, [C, frente]], [5.5, [10, 3.7]], [6.6, [22, 2]]], 3.6),
+      segundos: mal(7.2, [[0, antes], [0.4, [9.4, 24]], [2.4, [9.4, 24]], [4.2, [C, frente]], [4.6, [C, frente]], [6.3, [10, 3.7]], [7.4, [22, 2]]], 2.5),
+    },
+  };
+}
