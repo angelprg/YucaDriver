@@ -384,15 +384,4 @@ export function casa(x: number, z: number, ancho: number, color: string, giro = 
   return sombra(g);
 }
 
-/** Señal SR-9 de velocidad máxima. El número es una textura dibujada por código. */
-export function senal(map: Material, x: number, z: number): Group {
-  const g = new Group();
-  g.add(malla(new CylinderGeometry(0.06, 0.06, 2.6, 8), liso('#8d9297', 0.4, 0.6), 0, 1.3, 0));
-  const placa = malla(new PlaneGeometry(1.7, 1.7), map, 0, 3, 0.08);
-  placa.rotation.x = -0.35;
-  g.add(placa);
-  g.position.set(x, 0.2, z);
-  return sombra(g);
-}
-
 export const semilla = azar;

@@ -25,10 +25,8 @@ Son leves por el art. 445, pero no tienen fila propia ni multa definida. El jueg
 | Conducta | Artículo | Situaciones |
 |---|---|---|
 | Usar el carril equivocado para salir de una glorieta; el catálogo solo prevé "transitar por la izquierda de una glorieta" | 231 I a III | M01, M02 |
-| Hacer la vuelta continua desde otro carril | 251 I | F11, D04 |
+| Hacer la vuelta continua desde otro carril | 251 I | F11 |
 | No respetar el rojo intermitente; tampoco hay filas para ámbar ni flechas | 308 II a VIII | D06 |
-| Mover a una persona lesionada sin necesidad | 399 III | F12 |
-| Usar mal los faros buscadores | 274 VI | D08 |
 | Posición para dar vuelta según el inciso b | 250 II b | M12 |
 
 ## 3. Otras discrepancias, sin situación en esta versión

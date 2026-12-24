@@ -6,16 +6,16 @@ const inf = (gravedad: Gravedad): Infraccion => ({ articulo: '', conducta: '', g
 const [L, G, M] = [inf('leve'), inf('grave'), inf('muy-grave')];
 
 describe('licencia', () => {
-  it('descuenta según el art. 454 y suma infracciones', () => {
-    expect(R.aplicar(R.licenciaNueva(), [L]).puntos).toBe(8);
-    expect(R.aplicar(R.licenciaNueva(), [G]).puntos).toBe(6);
-    expect(R.aplicar(R.licenciaNueva(), [G, L]).puntos).toBe(5);
+  it('descuenta según el art. 454 y respeta los aciertos', () => {
+    expect(R.aplicar(R.licenciaNueva(), L).puntos).toBe(8);
+    expect(R.aplicar(R.licenciaNueva(), G).puntos).toBe(6);
+    expect(R.aplicar(R.licenciaNueva(), null).puntos).toBe(9);
   });
   it('suspende con tres graves o una muy grave', () => {
     let l = R.licenciaNueva();
-    for (let i = 0; i < 3; i++) l = R.aplicar(l, [G]);
+    for (let i = 0; i < 3; i++) l = R.aplicar(l, G);
     expect(R.suspendida(l)).toBe(true);
-    expect(R.suspendida(R.aplicar(R.licenciaNueva(), [M]))).toBe(true);
+    expect(R.suspendida(R.aplicar(R.licenciaNueva(), M))).toBe(true);
   });
   it('calcula la duración', () => {
     expect(R.duracionSuspension([L], false)).toBe('3 meses');

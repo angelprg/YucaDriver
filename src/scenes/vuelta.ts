@@ -1,32 +1,31 @@
-import type { Mundo, Pista } from '../engine/escenario';
+import type { Clip, Mundo, Vista } from '../engine/escenario';
 import * as Z from '../engine/piezas';
 import type { P } from '../engine/trayecto';
 import { cruce } from './calles';
 
-/** D04: vuelta continua a la derecha con semáforo en rojo y un peatón cruzando. */
+/** D04: vuelta continua a la derecha con semáforo en rojo. Solo evalúa el alto previo. */
 export function vuelta(): Mundo {
   const { g, hx, alto } = cruce(3, 12);
-  const [D, C, frente] = [9.5, 6, alto + 2.6];
+  const [D, frente] = [9.5, alto + 2.6];
   const luz = Z.semaforo(hx + 1.2, -6.2, D - 1.5);
-  const actores = {
-    tu: Z.auto('#1f62d6'),
-    amarillo: Z.auto('#f0b323'),
-    blanco: Z.auto('#f1f0ec'),
-    peaton: Z.persona('#e2574c', '#2f3b52'),
-  };
+  const actores = { tu: Z.auto('#1f62d6'), amarillo: Z.auto('#f0b323') };
   g.add(luz, ...Object.values(actores));
 
   const antes: P = [D, 18.8];
   const giro: P[] = [[D, 60], [D, 30], [D, 16], [D, 10], [10.1, 6], [12.2, 3.2], [16, 2.1], [22, 2], [60, 2]];
-  const giroC: P[] = [[D, 60], [D, 30], [D, 23], antes, [8.7, 17.4], [6.6, 14.6], [C, 13], [C, 9], [7, 4.8], [10.4, 2.6], [16, 2.1], [22, 2], [60, 2]];
-  const anden: P[] = [[-14, 9], [0, 9], [16, 9]];
-  const oeste: P[] = [[60, -2], [0, -2], [-60, -2]];
+  const hasta: P = [22, 2];
+  const camara: [number, Vista][] = [[0, { x: 8, z: 11, d: 52 }], [3, { x: 8.5, z: 8, d: 50 }], [6, { x: 10, z: 6, d: 50 }]];
 
-  const blanco: Pista = { ruta: oeste, claves: [[0, 45], [3, 92], [4, 108]] };
-  const atras: Pista = { ruta: [[D, 60], [D, 0]], claves: [[0, [D, 34]], [3, [D, 21.5]], [9, [D, 21.5]]] };
-  const quieto: Pista = { ruta: oeste, claves: [[0, 0], [3, 45], [4, 60]] };
-  /** El peatón sale del carril derecho a los 4.6 s. */
-  const camina: Pista = { ruta: anden, claves: [[0, [2.2, 9]], [4.6, [12.4, 9]], [6, [15, 9]]] };
+  const mal = (dura: number, tu: Clip['pistas'][string]['claves'], texto: string, amarillo = 3): Clip => ({
+    dura,
+    flecha: { actor: 'tu', hasta },
+    pistas: {
+      tu: { ruta: giro, direccional: 'der', claves: tu },
+      amarillo: { ruta: giro, direccional: 'der', claves: [[0, [11.2, 4.3]], [amarillo, [36, 2]], [amarillo + 2, [58, 2]]] },
+    },
+    camara,
+    avisos: [{ texto, tono: 'rojo', en: 'tu', de: 0.9, a: dura }],
+  });
 
   return {
     grupo: g,
@@ -41,63 +40,29 @@ export function vuelta(): Mundo {
       dura: 2.8,
       pistas: {
         tu: { ruta: giro, direccional: 'der', claves: [[0, [D, 46]], [2.8, antes], [3.6, [D, 14]]] },
-        amarillo: { ruta: [[D, 60], [D, 0]], claves: [[0, 0], [2.8, [D, 34]], [3.6, [D, 30]]] },
-        blanco: quieto,
-        peaton: { ruta: anden, claves: [[0, [-4.6, 9]], [2.8, [2.2, 9]], [3.6, [4, 9]]] },
+        amarillo: { ruta: giro, direccional: 'der', claves: [[0, [D, frente]], [0.9, [D, frente]], [2.8, [11.2, 4.3]], [3.6, [16, 2.1]]] },
       },
-      camara: [[0, { x: 6, z: 27, d: 46 }], [2.8, { x: 7, z: 9.5, d: 58 }]],
+      camara: [[0, { x: 6, z: 25, d: 52 }], [2.8, { x: 7, z: 9.5, d: 58 }]],
       avisos: [{ texto: 'Tú', tono: 'azul', en: 'tu', de: 0.3, a: 2.8 }],
     },
     resultados: {
       bien: {
-        dura: 8.6,
-        flecha: { actor: 'tu', hasta: [22, 2] },
+        dura: 6.4,
+        flecha: { actor: 'tu', hasta },
         pistas: {
-          tu: { ruta: giro, direccional: 'der', claves: [[0, antes], [1.9, [D, frente]], [5, [D, frente]], [7, [12.2, 3.2]], [8.8, [26, 2]]] },
-          amarillo: atras, blanco, peaton: camina,
+          tu: { ruta: giro, direccional: 'der', claves: [[0, antes], [1.7, [D, frente]], [3.8, [D, frente]], [5.4, [12.2, 3.2]], [6.6, [22, 2]]] },
+          amarillo: { ruta: giro, direccional: 'der', claves: [[0, [11.2, 4.3]], [3, [36, 2]], [5, [58, 2]]] },
         },
-        camara: [[0, { x: 8, z: 12, d: 46 }], [5, { x: 8.5, z: 9, d: 42 }], [8.6, { x: 11, z: 6, d: 46 }]],
+        camara,
         avisos: [
-          { texto: '1. Alto', tono: 'verde', en: 'tu', de: 1.7, a: 3 },
-          { texto: '2. Cede el paso', tono: 'verde', en: 'peaton', de: 3, a: 4.9 },
-          { texto: '3. Gira', tono: 'verde', en: 'tu', de: 5.1, a: 7.6 },
+          { texto: '1. Alto', tono: 'verde', en: 'tu', de: 1.5, a: 2.6 },
+          { texto: '2. Observa', tono: 'verde', en: 'tu', de: 2.6, a: 3.8 },
+          { texto: '3. Gira', tono: 'verde', en: 'tu', de: 3.8, a: 6.4 },
         ],
       },
-      'sin-alto': {
-        dura: 7,
-        flecha: { actor: 'tu', hasta: [22, 2] },
-        pistas: {
-          tu: { ruta: giro, direccional: 'der', claves: [[0, antes], [4.8, [D, 12.6]], [6, [11.2, 4.2]], [7.2, [20, 2]]] },
-          amarillo: { ...atras, claves: [[0, [D, 34]], [4.5, [D, 23]], [9, [D, 23]]] }, blanco, peaton: camina,
-        },
-        camara: [[0, { x: 8, z: 12, d: 46 }], [4.6, { x: 8.5, z: 9, d: 42 }], [7, { x: 11, z: 6, d: 44 }]],
-        avisos: [{ texto: 'Nunca te detuviste', tono: 'rojo', en: 'tu', de: 3.4, a: 6.6 }],
-      },
-      antes: {
-        dura: 5.8,
-        flecha: { actor: 'tu', hasta: [22, 2] },
-        pistas: {
-          tu: { ruta: giro, direccional: 'der', claves: [[0, antes], [1.4, [D, frente]], [1.9, [D, frente]], [3.6, [10.1, 6]], [5.8, [24, 2]]] },
-          amarillo: atras, blanco,
-          peaton: { ruta: anden, claves: [[0, [2.2, 9]], [2.3, [7, 9]], [2.6, [7.1, 9]], [5.8, [7.1, 9]]] },
-        },
-        camara: [[0, { x: 8, z: 12, d: 46 }], [2.6, { x: 8, z: 9, d: 38 }], [5.8, { x: 10, z: 7, d: 42 }]],
-        avisos: [{ texto: 'Tuvo que frenarse', tono: 'rojo', en: 'peaton', de: 2.5, a: 5.8 }],
-      },
-      central: {
-        dura: 8,
-        flecha: { actor: 'tu', hasta: [22, 2] },
-        pistas: {
-          tu: { ruta: giroC, direccional: 'der', claves: [[0, antes], [2.2, [C, 12.9]], [5, [C, 12.9]], [6.9, [8.4, 3.6]], [8.2, [19, 2]]] },
-          amarillo: { ruta: [[D, 60], [D, 0]], claves: [[0, [D, 34]], [3, [D, frente]], [5.3, [D, frente]], [6.2, [D, 10.4]], [8, [D, 10.3]]] },
-          blanco, peaton: camina,
-        },
-        camara: [[0, { x: 7.5, z: 12, d: 46 }], [5, { x: 8, z: 9, d: 42 }], [8, { x: 10, z: 6, d: 42 }]],
-        avisos: [
-          { texto: 'Tú, carril central', tono: 'azul', en: 'tu', de: 1.6, a: 4.6 },
-          { texto: 'Le cierras el paso', tono: 'rojo', en: 'amarillo', de: 6, a: 8 },
-        ],
-      },
+      'sin-alto': mal(3.6, [[0, antes], [1.6, [D, 9]], [2.5, [12.2, 3.2]], [3.8, [24, 2]]], 'No te detuviste'),
+      despacio: mal(5.6, [[0, antes], [3, [D, 11.5]], [4.6, [12.2, 3.2]], [5.8, [20, 2]]], 'Lento no es alto'),
+      seguir: mal(4.8, [[0, antes], [2, [D, 9.5]], [3.4, [12.2, 3.2]], [5, [22, 2]]], 'Falta tu propio alto', 4.6),
     },
   };
 }

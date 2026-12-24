@@ -1,4 +1,4 @@
-import { CanvasTexture, Group, MeshStandardMaterial, SRGBColorSpace } from 'three';
+import { Group } from 'three';
 import { crearMateriales, type Materiales } from '../engine/materiales';
 import * as Z from '../engine/piezas';
 
@@ -50,31 +50,4 @@ export function cruce(carriles: number, semilla: number) {
   }
   entorno(g, hx, hz, semilla);
   return { g, m, hx, hz, pasoZ, alto };
-}
-
-export function senalVelocidad(kmh: number, x: number, z: number): Group {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const k = c.getContext('2d')!;
-  k.fillStyle = '#fff';
-  k.beginPath();
-  k.roundRect(4, 4, 248, 248, 34);
-  k.fill();
-  k.lineWidth = 6;
-  k.strokeStyle = '#15171a';
-  k.stroke();
-  k.lineWidth = 24;
-  k.strokeStyle = '#d0202a';
-  k.beginPath();
-  k.arc(128, 128, 94, 0, 7);
-  k.stroke();
-  k.fillStyle = '#15171a';
-  k.textAlign = 'center';
-  k.font = '800 84px Poppins, sans-serif';
-  k.fillText(String(kmh), 128, 146);
-  k.font = '700 30px Poppins, sans-serif';
-  k.fillText('km/h', 128, 180);
-  const map = new CanvasTexture(c);
-  map.colorSpace = SRGBColorSpace;
-  return Z.senal(new MeshStandardMaterial({ map, transparent: true, roughness: 0.6 }), x, z);
 }

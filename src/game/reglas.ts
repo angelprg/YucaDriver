@@ -38,9 +38,6 @@ export function elegirSituaciones(
   return barajar([...especiales, ...claras].slice(0, SITUACIONES_POR_PARTIDA), azar);
 }
 
-export const puntosPerdidos = (infracciones: Infraccion[]) =>
-  infracciones.reduce((t, i) => t + PUNTOS[i.gravedad], 0);
-
 export interface Licencia {
   puntos: number;
   cometidas: Infraccion[];
@@ -48,11 +45,11 @@ export interface Licencia {
 
 export const licenciaNueva = (): Licencia => ({ puntos: PUNTOS_INICIALES, cometidas: [] });
 
-export function aplicar(licencia: Licencia, infracciones: Infraccion[]): Licencia {
-  const muyGrave = infracciones.some((i) => i.gravedad === 'muy-grave');
+export function aplicar(licencia: Licencia, infraccion: Infraccion | null): Licencia {
+  if (!infraccion) return licencia;
   return {
-    puntos: muyGrave ? 0 : Math.max(0, licencia.puntos - puntosPerdidos(infracciones)),
-    cometidas: [...licencia.cometidas, ...infracciones],
+    puntos: Math.max(0, licencia.puntos - PUNTOS[infraccion.gravedad]),
+    cometidas: [...licencia.cometidas, infraccion],
   };
 }
 

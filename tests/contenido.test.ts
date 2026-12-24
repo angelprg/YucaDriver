@@ -19,8 +19,11 @@ describe('citas textuales', () => {
 describe('situaciones', () => {
   for (const s of SITUACIONES)
     it(s.id, () => {
-      expect(s.opciones.filter((o) => o.infracciones.length === 0)).toHaveLength(1);
-      for (const o of s.opciones) for (const i of o.infracciones) expect(INFRACCIONES[i], i).toBeDefined();
+      expect(s.opciones.filter((o) => o.infraccion === null)).toHaveLength(1);
+      const faltas = s.opciones.flatMap((o) => (o.infraccion ? [INFRACCIONES[o.infraccion]] : []));
+      expect(faltas.every(Boolean)).toBe(true);
+      // Una sola regla por pregunta: no se mezclan artículos entre opciones.
+      expect(new Set(faltas.map((f) => f.articulo.match(/Art\. (\d+)/)![1])).size).toBe(1);
       if (s.tipo === 'decision') expect(s.opciones).toHaveLength(4);
       if (s.etiqueta !== 'C') expect(s.aviso).toBeTruthy();
     });

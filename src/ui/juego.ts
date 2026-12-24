@@ -13,7 +13,7 @@ import * as S from './sonido';
 const NOMBRE_NIVEL: Record<Nivel, [string, string]> = {
   facil: ['Fácil', 'Una regla conocida'],
   medio: ['Medio', 'Preferencias y carriles'],
-  dificil: ['Difícil', 'Excepciones y dobles infracciones'],
+  dificil: ['Difícil', 'Excepciones y distancias'],
 };
 const NOMBRE_CRITERIO: Record<Criterio, [string, string]> = {
   estricto: ['Estricto', 'Solo reglas sin contradicciones detectadas.'],
@@ -24,7 +24,7 @@ const GRAVEDAD = { leve: 'Leve', grave: 'Grave', 'muy-grave': 'Muy grave' };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const pts = (n: number) => `${n} ${n === 1 ? 'punto' : 'puntos'}`;
-const infraccionesDe = (o: Opcion): Infraccion[] => o.infracciones.map((i) => INFRACCIONES[i]);
+const infraccionDe = (o: Opcion): Infraccion | null => (o.infraccion ? INFRACCIONES[o.infraccion] : null);
 
 const cita = (c: Cita) =>
   `<blockquote><p>“${esc(c.texto)}”</p><footer>${esc(c.ref)}, página ${c.pagina} del PDF</footer></blockquote>`;
@@ -283,20 +283,25 @@ export class Juego {
 
   private async responder(s: Situacion, o: Opcion) {
     const m = mundo(s.escena);
-    const bien = o.infracciones.length === 0;
+    const bien = !o.infraccion;
     this.e.reposar(false);
     if (!(await this.ver(m.resultados[o.id], bien ? 'Así sí' : 'Tu decisión', bien ? 'bien' : 'mal'))) return;
     if (!bien) {
-      const correcta = s.opciones.find((x) => !x.infracciones.length)!;
+      const correcta = s.opciones.find((x) => !x.infraccion)!;
       this.e.reposar(false);
       if (!(await this.ver(m.resultados[correcta.id], 'Así sí', 'bien'))) return;
     }
     const antes = this.licencia.puntos;
-    this.licencia = R.aplicar(this.licencia, infraccionesDe(o));
+    this.licencia = R.aplicar(this.licencia, infraccionDe(o));
     this.historial.push({ s, o });
     if (bien) S.acierto();
     else S.error();
     this.fundamento(s, o, antes);
+  }
+
+  private resumen(o: Opcion) {
+    const i = infraccionDe(o)!;
+    return `${i.articulo}, ${GRAVEDAD[i.gravedad].toLowerCase()}`;
   }
 
   private tarjeta(i: Infraccion) {
@@ -309,8 +314,8 @@ export class Juego {
   }
 
   private fundamento(s: Situacion, o: Opcion, antes: number) {
-    const faltas = infraccionesDe(o);
-    const bien = !faltas.length;
+    const falta = infraccionDe(o);
+    const bien = !falta;
     const perdidos = antes - this.licencia.puntos;
     const fin = R.suspendida(this.licencia) || this.indice === this.cola.length - 1;
     this.pantalla('hoja', `<section class="lectura">
@@ -318,13 +323,13 @@ export class Juego {
       <p class="elegiste">Elegiste: <b>${esc(o.texto)}</b></p>
       <p>${esc(o.explicacion)}</p>
       ${s.aviso ? `<p class="nota">${esc(s.aviso)}</p>` : ''}
-      ${faltas.length ? `<h2>${faltas.length > 1 ? 'Infracciones' : 'Infracción'}</h2>${faltas.map((f) => this.tarjeta(f)).join('')}` : ''}
+      ${falta ? `<h2>Infracción</h2>${this.tarjeta(falta)}` : ''}
       <h2>La regla</h2>
-      ${bien ? '' : `<p>Lo correcto: <b>${esc(s.opciones.find((x) => !x.infracciones.length)!.texto)}</b></p>`}
+      ${bien ? '' : `<p>Lo correcto: <b>${esc(s.opciones.find((x) => !x.infraccion)!.texto)}</b></p>`}
       <details ${bien ? 'open' : ''}><summary>${esc(s.fundamento.map((c) => c.ref).join('; '))}</summary>${s.fundamento.map(cita).join('')}</details>
       <h2>Las otras opciones</h2>
-      ${s.opciones.filter((x) => x !== o && x.infracciones.length).map((x) => `<details><summary>${esc(x.texto)} <b class="menos">−${R.puntosPerdidos(infraccionesDe(x))}</b></summary>
-        <p>${esc(x.explicacion)}</p><p class="nota">${esc(infraccionesDe(x).map((i) => `${i.articulo}, ${GRAVEDAD[i.gravedad].toLowerCase()}`).join(' + '))}</p></details>`).join('') || '<p>No hay más opciones incorrectas en esta situación.</p>'}
+      ${s.opciones.filter((x) => x !== o && x.infraccion).map((x) => `<details><summary>${esc(x.texto)}</summary>
+        <p>${esc(x.explicacion)}</p><p class="nota">${esc(this.resumen(x))}</p></details>`).join('') || '<p>No hay más opciones incorrectas en esta situación.</p>'}
       </section><footer class="pie"><button class="principal" data-sigue>${fin ? 'Ver resultado' : 'Siguiente'}</button></footer>`);
     this.al('[data-sigue]', () => {
       if (R.suspendida(this.licencia)) this.suspension();
@@ -336,9 +341,9 @@ export class Juego {
   // ───────── finales ─────────
 
   private repaso() {
-    const malas = this.historial.filter((h) => h.o.infracciones.length);
+    const malas = this.historial.filter((h) => h.o.infraccion);
     return malas.length
-      ? `<h2>Para repasar</h2>${malas.map(({ s, o }) => `<details><summary>${esc(s.titulo)}</summary><p>Elegiste: ${esc(o.texto)}</p><p>${esc(o.explicacion)}</p><p class="nota">${esc(infraccionesDe(o).map((i) => i.articulo).join(' + '))}</p></details>`).join('')}`
+      ? `<h2>Para repasar</h2>${malas.map(({ s, o }) => `<details><summary>${esc(s.titulo)}</summary><p>Elegiste: ${esc(o.texto)}</p><p>${esc(o.explicacion)}</p><p class="nota">${esc(this.resumen(o))}</p></details>`).join('')}`
       : '';
   }
 
@@ -348,7 +353,7 @@ export class Juego {
       this.g.abiertos.push(sig);
       guardar(this.g);
     }
-    const bien = this.historial.filter((h) => !h.o.infracciones.length).length;
+    const bien = this.historial.filter((h) => !h.o.infraccion).length;
     this.pantalla('hoja', `<section class="lectura"><header class="veredicto bien"><h1>Conservas tu licencia</h1>${this.puntosHtml()}</header>
       <p class="marcador"><b>${bien}</b> de ${this.historial.length} ${this.historial.length === 1 ? 'acierto' : 'aciertos'}</p>
       <p>Nivel ${NOMBRE_NIVEL[this.nivel][0].toLowerCase()}, criterio ${NOMBRE_CRITERIO[this.g.criterio][0].toLowerCase()}. ${sig ? `Ya puedes jugar el nivel ${NOMBRE_NIVEL[sig][0].toLowerCase()}, con 9 puntos otra vez.` : 'Terminaste los tres niveles del prototipo.'}</p>

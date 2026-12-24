@@ -22,11 +22,12 @@ export interface Infraccion {
 export interface Opcion {
   id: string;
   texto: string;
-  /** Infracciones que comete esta opción; vacío = opción correcta. */
-  infracciones: string[];
+  /** Infracción que comete esta opción; null = opción correcta. */
+  infraccion: string | null;
   explicacion: string;
 }
 
+/** Cada situación evalúa una sola regla: todas sus opciones incorrectas infringen el mismo artículo. */
 export interface Situacion {
   id: string;
   nivel: Nivel;

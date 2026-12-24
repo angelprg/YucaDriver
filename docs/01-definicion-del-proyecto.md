@@ -1,6 +1,6 @@
 # YucaDriver: definición del proyecto
 
-**Estado: plan aprobado.** Etapa 1 (prototipo con F01, M01 y D04) lista para revisión.
+**Estado: plan aprobado.** Etapa 1 (prototipo con F01, M01 y D04) en revisión. **Cambio del 24-dic-2026:** una sola infracción por pregunta; se replantearon las 36 situaciones.
 
 Fuente jurídica única: Reglamento de la Ley de Tránsito y Vialidad del Estado de Yucatán, última reforma D.O. 26-mayo-2025 (en adelante, RLTV).
 
@@ -19,7 +19,8 @@ Juego web en 3D con cámara aérea inclinada, en español y para celular vertica
 | Dificultad | Por complejidad de la regla, no por gravedad |
 | Recuperación | Cada nivel representa un año; al empezarlo vuelves a 9 puntos |
 | Contenido | 36 situaciones, 12 por nivel; cada partida usa 8 |
-| Descuento | Según la opción elegida; si comete dos infracciones, se suman (art. 463) |
+| Una infracción por pregunta | Cada pregunta evalúa una sola regla. Todas sus opciones incorrectas cometen esa misma infracción y la escena no mezcla temas |
+| Descuento | Según la gravedad de esa infracción |
 | Art. 195 | Solo se aplica cuando la imprudencia es el tema de la situación |
 | Opciones | 4 en decisiones; en carriles, tantas como carriles haya |
 | Tiempo | Sin límite |
@@ -51,12 +52,12 @@ El reglamento **acumula** puntos hasta 9. El juego muestra lo mismo como cuenta 
 - Leves y graves combinadas: 4 meses y 15 días.
 - Muy grave: 6 meses la primera vez y 12 la segunda. El navegador recuerda si ya hubo una.
 
-**Cómo se cuentan las infracciones de una opción:**
+**Una sola infracción por pregunta:**
 
-1. Solo cuenta la conducta que la opción describe de forma expresa.
-2. Conductas distintas se suman (art. 463).
-3. Si dos normas castigan la misma conducta, se aplica solo la más específica. Es un criterio nuestro.
-4. Una infracción sin fila en el catálogo ni mención en los arts. 446 y 447 es leve (art. 445). Se muestra "sin multa específica en el catálogo".
+1. Todas las opciones incorrectas infringen el mismo artículo. Solo en velocidad puede variar la gravedad, porque el propio art. 236 la aumenta al superar 30%.
+2. La escena y las opciones no introducen otros temas. Por ejemplo, no se combina un alto con exceso de velocidad ni un peatón con una elección de carril.
+3. Si dos normas castigan la misma conducta, se muestra solo una, la más específica. Es un criterio nuestro.
+4. Una infracción sin fila en el catálogo ni mención en los arts. 446 y 447 es leve (art. 445). Se muestra "sin monto específico".
 5. Las multas se muestran en UMA, no en pesos, porque el valor de la UMA no está en el RLTV.
 
 ## 5. Selector de criterio legal
@@ -83,65 +84,65 @@ El detalle de cada conflicto está en [02-contradicciones-del-reglamento.md](02-
 4. **Situación:** animación breve, pausa y pregunta. Se puede repetir la animación.
 5. **Respuesta:** botones, o toque directo en el carril o lugar (A, B, C, D). Un botón de confirmar evita toques accidentales.
 6. **Consecuencia:** la escena muestra lo elegido y, si fue incorrecto, también la maniobra correcta. Sin sangre ni imágenes explícitas.
-7. **Fundamento:** resultado, puntos perdidos, explicación, artículo y fracción, gravedad, multa en UMA y texto literal desplegable. También se pueden consultar las demás opciones.
+7. **Fundamento:** resultado, puntos perdidos, explicación, artículo y fracción, gravedad, multa en UMA y texto literal desplegable. También se explica por qué fallan las demás opciones.
 8. **Final:** resultados con repaso de errores, o suspensión con opción de reintentar.
 
 Se supera un nivel al terminar las 8 situaciones con al menos 1 punto. La calificación (aciertos de 8) es informativa.
 
 ## 7. Banco de situaciones
 
-✓ marca la opción correcta. Cada opción incorrecta indica artículo y puntos; **S** es suspensión inmediata. Los textos finales se pulirán sin cambiar la conducta.
+✓ marca la opción correcta. Todas las incorrectas cometen la infracción de la cuarta columna, con los puntos entre paréntesis; **S** es suspensión inmediata. Los textos finales se pulirán sin cambiar la conducta.
 
 ### Fácil: una regla conocida
 
-| ID | Tipo | Situación | Correcta | Incorrectas |
-|---|---|---|---|---|
-| F01 | C | Semáforo en rojo y vas de frente | ✓ Detenerte antes de la línea de alto | Pasar despacio si no viene nadie: 308 I (−3) · Cruzar a 70 en avenida de 60: 308 I + 236 III (−6) · Detenerte sobre el paso peatonal: 308 I (−3) |
-| F02 | C | Peatón cruza por un paso marcado; otro auto ya se detuvo | ✓ Detenerte y cederle el paso | Pasar antes que él: 241 (−3) · Tocar el claxon y pasar: 241 + 197 IV (−4) · Adelantar al auto detenido: 241 + 257 XVII (−4) |
-| F03 | C | Suena tu celular en marcha | ✓ No usarlo, o contestar con manos libres | Contestar con el teléfono en la mano: 197 I (−3) · Escribir un mensaje: 197 I (−3) · Ponerte audífonos en ambos oídos: 197 II (−3) |
-| F04 | C | Vas a arrancar con tres pasajeros; todos los asientos tienen cinturón | ✓ Todos con cinturón | Solo tú: 204 I (−3) · Solo los de adelante: 204 I (−3) · Nadie, por ser trayecto corto: 204 I (−3) |
-| F05 | C | Niños cruzan frente a su escuela | ✓ Alto total y cederles el paso | Reducir sin detenerte: 176 III (−3) · Adelantar al auto de enfrente y pasar antes: 176 III + 257 IV (−4) · Esperar estacionado en doble fila: 176 IV (−1) |
-| F06 | G | ¿A qué velocidad pasas por la zona escolar? | ✓ 20 km/h | 24 km/h: 236 VI (−3) · 40 km/h: 236, exceso de 30% (S) · 60 km/h: 236, exceso de 30% (S) |
-| F07 | C | Señal de alto, sin tráfico | ✓ Detenerte por completo antes del cruce | Reducir y seguir: 242 I (−1) · Detenerte invadiendo la acera prolongada: 242 I (−1) · Tocar el claxon y pasar: 242 I + 197 IV (−2) |
-| F08 | C | Un operativo te pide la prueba de alcohol | ✓ Acceder a la prueba | Negarte: 326 (S) · Pedir que la haga tu pasajero en tu lugar: 326 (S) · Acceder, pero estorbar la labor del agente: 205 V (−1) |
-| F09 | C | Elige dónde estacionarte | ✓ A: cajón permitido | B: rampa para personas con discapacidad: 265 XI (−3) · C: guarnición roja: 265 VII (−1) · D: doble fila: 265 VIII (−1) |
-| F10 | C | Ambulancia con sirena y torreta detrás de ti | ✓ Reducir, orillarte a la derecha fuera de la intersección y ceder | Mantener carril y velocidad: 287 (−3) · Dejarla pasar y seguirla: 286 (−3) · Detenerte dentro de la intersección: 287 (−3) |
-| F11 | C | Elige carril (3) para la vuelta continua a la derecha | ✓ C: derecho | A: izquierdo: 251 I (−1) · B: central: 251 I (−1) |
-| F12 | G | Chocaste y hay una persona lesionada | ✓ Permanecer, avisar y facilitar asistencia | Huir: 399 II (S) · Irte y reportarlo mañana: 399 II (S) · Moverla sin necesidad ni peligro: 399 III (−1) |
+| ID | Tipo | Situación | Infracción evaluada | Correcta | Incorrectas |
+|---|---|---|---|---|---|
+| F01 | C | Semáforo en rojo y vas de frente | 308 I (−3) | ✓ Detenerte antes de la línea y esperar el verde | Pasar despacio si no viene nadie · Detenerte un momento y seguir en rojo · Detenerte después de la línea |
+| F02 | C | Un peatón cruza por un paso marcado | 241 (−3) | ✓ Detenerte y cederle el paso | Pasar antes que él · Reducir y pasar frente a él · Avanzar para que se detenga |
+| F03 | C | Suena tu celular en marcha | 197 I (−3) | ✓ No usarlo, o contestar con manos libres | Contestar con el teléfono en la mano · Escribir un mensaje · Grabar un audio con el teléfono en la mano |
+| F04 | C | Vas a arrancar con tres pasajeros; todos los asientos tienen cinturón | 204 I (−3) | ✓ Todos con cinturón | Solo tú · Solo los de adelante · Nadie, por ser trayecto corto |
+| F05 | C | Niños cruzan frente a su escuela | 176 III (−3) | ✓ Alto total y cederles el paso | Reducir sin detenerte · Pasar antes de que lleguen a tu carril · Avanzar poco a poco entre ellos |
+| F06 | G | ¿A qué velocidad pasas por la zona escolar? | 236 VI (−3 o S) | ✓ 20 km/h | 24 km/h (−3) · 40 km/h (S) · 60 km/h (S) |
+| F07 | C | Señal de alto | 242 I (−1) | ✓ Detenerte por completo antes del cruce | Reducir y seguir · Seguir porque no viene nadie · Detenerte cuando ya entraste al cruce |
+| F08 | C | Un operativo te pide la prueba de alcohol | 326 (S) | ✓ Acceder a la prueba | Negarte · Pedir que la haga tu pasajero en tu lugar · Retirarte sin hacerla |
+| F09 | C | Elige dónde estacionarte según el color de la guarnición | 265 VII (−1) | ✓ A: sin pintura | B: amarilla · C: roja · D: mitad sin pintura y mitad amarilla |
+| F10 | C | Ambulancia con sirena y torreta detrás de ti | 287 (−3) | ✓ Reducir, orillarte a la derecha fuera de la intersección y ceder | Mantener carril y velocidad · Acelerar para ir delante de ella · Detenerte dentro de la intersección |
+| F11 | C | Elige carril (3) para dar vuelta continua a la derecha, con luz verde | 251 I (−1) | ✓ C: derecho | A: izquierdo · B: central |
+| F12 | G | Chocaste y hay una persona lesionada | 399 II (S) | ✓ Permanecer, avisar y facilitar asistencia | Huir · Irte y reportarlo mañana · Dejar tus datos y no volver |
 
 ### Medio: preferencias y carriles
 
-| ID | Tipo | Situación | Correcta | Incorrectas |
-|---|---|---|---|---|
-| M01 | C | Glorieta de 2 carriles; saldrás a la derecha (caso del video) | ✓ B: derecho | A: izquierdo: 231 I y III (−1) |
-| M02 | C | Glorieta de 3 carriles; irás a la izquierda | ✓ A: izquierdo | B: central: 231 II (−1) · C: derecho: 231 III (−1) |
-| M03 | C | Cruce sin señales, calles iguales; llega un auto por tu derecha | ✓ Cederle el paso | Pasar primero: 242 III (−1) · Acelerar a 50 en calle de 40: 242 III + 236 V (−4) · Bloquearle el paso a media intersección: 242 III + 197 XIII (−2) |
-| M04 | C | Semáforo verde, pero no hay espacio adelante | ✓ Esperar antes de la intersección | Avanzar y quedar dentro: 219 (−1) · Tocar el claxon y avanzar: 219 + 197 IV (−2) · Avanzar por el sentido contrario: 197 VII (−1) |
-| M05 | C | Semáforo verde, pero el agente te da la espalda (alto) | ✓ Obedecer al agente | Seguir porque está en verde: 306 I (−1) · Tocar el claxon y seguir: 306 I + 197 IV (−2) · Detenerte sobre el paso peatonal: 306 I (−1) |
-| M06 | C | Vehículo lento en vía de doble sentido con raya continua | ✓ Seguir detrás a distancia segura | Rebasar por la izquierda: 324 I b (−1) · Adelantar por el acotamiento: 257 II (−1) · Pegarte para presionarlo: 218 I a (−1) |
-| M07 | C | Vas a adelantar a un ciclista | ✓ Dejar al menos 1.5 m | Dejar 1 m: 218 II (−1) · Emparejarte en su carril a 50 cm: 218 II + 197 XVII (−2) · Usar el claxon para que se quite: 197 IV (−1) |
-| M08 | C | Vuelta a la izquierda en doble sentido, con autos de frente | ✓ Avisar con la direccional y ceder el paso | Girar antes que ellos: 243 (−1) · Ceder, pero girar sin direccional: 249 II (−1) · Esperar invadiendo su carril: 197 VII (−1) |
-| M09 | C | Cruce de ferrocarril en vía de dos carriles y doble sentido | ✓ Alto a 5 m o más del riel y verificar | Alto a 2 m: 223 (−1) · Reducir y pasar sin alto: 223 (−1) · Adelantar al auto detenido y cruzar: 256 II + 223 (−4) |
-| M10 | C | Girarás por un cruce marcado de ciclovía y pasa un ciclista | ✓ Cederle el paso | Girar antes que él: 241 (−3) · Detenerte obstruyendo la ciclovía: 197 XX (−1) · Circular por la ciclovía para adelantarte: 197 XXI (−1) |
-| M11 | G | ¿A qué velocidad circulas en avenida con camellón, sin señal de velocidad? | ✓ 55 km/h | 25 km/h: 236, menos de la mínima (−3) · 70 km/h: 236 III (−3) · 80 km/h: 236, exceso de 30% (S) |
-| M12 | A | Vuelta a la izquierda, de calle de un sentido (3 carriles) a otra de un sentido | ✓ A: izquierdo | B: central: 250 II b (−1) · C: derecho: 250 II b (−1) |
+| ID | Tipo | Situación | Infracción evaluada | Correcta | Incorrectas |
+|---|---|---|---|---|---|
+| M01 | C | Glorieta de 2 carriles; saldrás a la derecha (caso del video) | 231 I y III (−1) | ✓ B: derecho | A: izquierdo |
+| M02 | C | Glorieta de 3 carriles; irás a la izquierda | 231 II y III (−1) | ✓ A: izquierdo | B: central · C: derecho |
+| M03 | C | Cruce sin señales, calles iguales; llega un auto por tu derecha | 242 III (−1) | ✓ Cederle el paso | Pasar primero · Avanzar despacio sin cederle · Hacerle señas de que espere y pasar |
+| M04 | C | Semáforo verde, pero no hay espacio adelante | 219 (−1) | ✓ Esperar antes de la intersección | Avanzar porque está en verde · Avanzar y esperar dentro · Avanzar aunque la parte trasera quede en el cruce |
+| M05 | C | Semáforo verde, pero el agente te da la espalda (alto) | 306 I (−1) | ✓ Obedecer al agente | Seguir porque está en verde · Reducir y seguir · Detenerte un momento y seguir sin su señal |
+| M06 | C | Vehículo lento en vía de doble sentido con raya continua | 324 I b (−1) | ✓ Seguir detrás a distancia segura | Rebasar si no viene nadie · Rebasar invadiendo solo medio carril · Rebasar porque va lento |
+| M07 | C | ¿Qué distancia dejas al adelantar a un ciclista? | 218 II (−1) | ✓ 1.5 m | 1.2 m · 1 m · 0.5 m |
+| M08 | C | Vuelta a la izquierda en doble sentido, con autos de frente | 243 (−1) | ✓ Esperar y cederles el paso | Girar antes que ellos · Girar entre dos autos y hacerlos frenar · Avanzar hasta que te dejen pasar |
+| M09 | C | Cruce de ferrocarril: ¿dónde haces alto? | 223 (−1) | ✓ A 5 m o más del riel | A 4 m · A 2 m · No hago alto, solo reduzco |
+| M10 | C | Girarás por un cruce marcado de ciclovía y pasa un ciclista | 241 (−3) | ✓ Detenerte y cederle el paso | Girar antes que él · Reducir y pasar frente a él · Avanzar para que se detenga |
+| M11 | G | ¿A qué velocidad circulas en avenida con camellón, sin señal de velocidad? | 236 III (−3 o S) | ✓ 55 km/h | 70 km/h (−3) · 75 km/h (−3) · 85 km/h (S) |
+| M12 | A | Vuelta a la izquierda, de calle de un sentido (3 carriles) a otra de un sentido | 250 II b (−1) | ✓ A: izquierdo | B: central · C: derecho |
 
-### Difícil: excepciones, distancias y dobles infracciones
+### Difícil: excepciones y distancias
 
-| ID | Tipo | Situación | Correcta | Incorrectas |
-|---|---|---|---|---|
-| D01 | G | Solo puedes ir a 65 km/h en el Periférico; elige carril | ✓ C: derecho | A: izquierdo: 236 II b (−3) · B: central: 236 II a (−3) |
-| D02 | C | Transporte escolar detenido con luces de advertencia, en calle de un carril por sentido | ✓ Esperar detrás | Adelantar por la izquierda: 257 XIII (−1) · Adelantar por la derecha: 257 XIII + 257 I (−2) · Tocar el claxon y adelantar: 257 XIII + 197 IV (−2) |
-| D03 | C | Elige dónde estacionarte | ✓ A: a 16 m de la intersección, sin restricciones | B: a 10 m de la intersección: 265 I (−1) · C: a 6 m de un hidrante: 265 III (−1) · D: a 4 m de una rampa: 265 XI (−3) |
-| D04 | C | Semáforo rojo; quieres dar vuelta continua a la derecha y hay un peatón cruzando | ✓ Detenerte en el carril derecho, ceder y girar con precaución | Girar sin detenerte, detrás del peatón: 308 I (−3) · Detenerte y girar antes que el peatón: 241 (−3) · Hacerlo bien, pero desde el carril central: 251 I (−1) |
-| D05 | C | Avería sobre una carretera de un solo sentido | ✓ Dispositivos a 150, 100 y 50 m hacia atrás | No colocar ninguno: 262 (−1) · Uno solo a 20 m: 262 I (−1) · Tres a 50, 30 y 10 m: 262 I (−1) |
-| D06 | C | Semáforo con rojo intermitente en cruce de doble sentido | ✓ Alto, verificar y continuar | Solo reducir la velocidad: 308 III (−1) · Alto sobre el paso peatonal: 308 III (−1) · Adelantar al que se detuvo y pasar: 308 III + 257 VI (−2) |
-| D07 | C | Te pasaste de tu salida en una vía de circulación continua | ✓ Seguir y volver por una ruta permitida | Reversa de 30 m: 221 (−1) · Reversa de 10 m: 221 (−1) · Volver en sentido contrario: 197 VII (−1) |
-| D08 | C | De noche, con luz alta en carretera oscura, viene un auto de frente | ✓ Cambiar a luz baja | Mantener la luz alta: 274 I c (−1) · Apagar los faros: 274 I (−1) · Luz baja más faro buscador hacia él: 274 VI (−1) |
-| D09 | A | Bebiste y tu prueba marcaría una BAC de 0.070 en la unidad del reglamento | ✓ No conducir; que maneje alguien sobrio | Conducir despacio: 331 I (−3) · Conducir usando el teléfono en la mano: 331 I + 197 I (−6) · Conducir y negarte a la prueba: 326 (S) |
-| D10 | A | Lluvia fuerte y poca visibilidad en avenida de 60 | ✓ Reducir la velocidad y aumentar la distancia | Mantener 60 aunque casi no veas: 195 y 237 (−3) · Reducir, pero ir pegado al de enfrente: 218 I a (−1) · Zigzaguear para salir pronto: 197 XVI (−3) |
-| D11 | C | Tu calle termina en una intersección "T" sin señales y viene un auto por la transversal | ✓ Avisar tu vuelta y cederle el paso | Entrar primero: 247 IV (−1) · Entrar primero y sin direccional: 247 IV + 249 II (−2) · Esperar obstruyendo la transversal: 197 XIII (−1) |
-| D12 | C | Un obstáculo bloquea tu carril en calle de dos sentidos y viene un auto de frente | ✓ Esperar, cederle el paso y luego rodear | Invadir su carril primero: 227 (−1) · Acelerar a 50 en calle de 40 y pasar primero: 227 + 236 V (−4) · Tocar el claxon e invadir: 227 + 197 IV (−2) |
+| ID | Tipo | Situación | Infracción evaluada | Correcta | Incorrectas |
+|---|---|---|---|---|---|
+| D01 | G | Solo puedes ir a 65 km/h en el Periférico; elige carril | 236 II (−3) | ✓ C: derecho | A: izquierdo · B: central |
+| D02 | C | Transporte escolar detenido con luces de advertencia | 257 XIII (−1) | ✓ Esperar detrás | Adelantarlo despacio · Adelantarlo si no ves niños · Adelantarlo antes de que bajen |
+| D03 | C | Elige dónde estacionarte según la distancia a la intersección | 265 I (−1) | ✓ A: a 16 m | B: a 14 m · C: a 10 m · D: a 5 m |
+| D04 | C | Vuelta continua a la derecha con semáforo en rojo, sin peatones | 308 I (−3) | ✓ Detenerte, observar a ambos lados y girar | Girar sin detenerte, por ser vuelta continua · Bajar la velocidad sin detenerte · Girar detrás del auto que ya hizo su alto |
+| D05 | C | Avería en una carretera de un solo sentido: ¿dónde colocas los dispositivos? | 262 I (−1) | ✓ Tres, a 150, 100 y 50 m hacia atrás | Tres, a 50, 30 y 10 m · Uno, a 150 m · Dos, a 100 y 50 m |
+| D06 | C | Semáforo con rojo intermitente | 308 III (−1) | ✓ Alto, verificar y continuar | Solo reducir la velocidad · Seguir si no viene nadie · Detenerte después de la línea |
+| D07 | C | Te pasaste de tu salida en una vía de circulación continua | 221 (−1) | ✓ Seguir y volver por una ruta permitida | Reversa de 30 m · Reversa de 10 m · Reversa con luces intermitentes |
+| D08 | C | De noche, con luz alta en carretera oscura, viene un auto de frente | 274 I c (−1) | ✓ Cambiar a luz baja en cuanto se aproxima | Mantener la luz alta · Cambiar solo si él te hace señas · Cambiar cuando ya esté a tu lado |
+| D09 | A | Bebiste y tu prueba marca una BAC de 0.070 en la unidad del reglamento | 331 I (−3) | ✓ No conducir; que maneje alguien sobrio | Conducir despacio · Tomar café y conducir · Conducir solo unas calles |
+| D10 | A | Lluvia fuerte y poca visibilidad en avenida de 60 | 195, con apoyo del 237 (−3) | ✓ Reducir la velocidad según la visibilidad | Mantener 60 porque es el límite · Mantener 60 con luces intermitentes · Mantener 60 porque conoces la vía |
+| D11 | C | Tu calle termina en una intersección "T" sin señales y viene un auto por la transversal | 247 IV (−1) | ✓ Cederle el paso | Entrar porque llegaste antes · Entrar porque giras a la derecha · Avanzar para que frene |
+| D12 | C | Un obstáculo bloquea tu carril en calle de dos sentidos y viene un auto de frente | 227 (−1) | ✓ Esperar, cederle el paso y luego rodear | Rodear primero · Rodear al mismo tiempo que él pasa · Avanzar para que él se detenga |
 
 **Balance:** Fácil 10 C y 2 G; Medio 10 C, 1 G y 1 A; Difícil 9 C, 1 G y 2 A. Siempre hay al menos 8 situaciones por partida.
 
@@ -175,9 +176,9 @@ Se indicarán en "Cómo se juega" para no confundirlas con la ley:
 ## 11. Criterios de aceptación
 
 - Las 36 situaciones se juegan completas y tienen una sola respuesta correcta.
-- Cada opción incorrecta tiene artículo, gravedad y puntos.
+- Cada opción incorrecta tiene artículo, gravedad y puntos, y todas las de una pregunta comparten artículo. Una prueba automática lo verifica.
 - Una prueba automática confirma que cada cita textual existe en el reglamento.
-- Otra prueba confirma sumas, suspensión, etiquetas por modo y desbloqueo.
+- Otra prueba confirma descuentos, suspensión, etiquetas por modo y desbloqueo.
 - La interfaz funciona sin cortes de texto desde 360 × 640 px.
 - Objetivo de 30 cuadros por segundo en un celular de gama media, por confirmar en un equipo real.
 
