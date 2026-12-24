@@ -75,8 +75,8 @@ export const SITUACIONES: Situacion[] = [
     nivel: 'dificil',
     etiqueta: 'C',
     tipo: 'decision',
-    titulo: 'Vuelta continua a la derecha',
-    pregunta: 'Vas a dar vuelta continua a la derecha y el semáforo está en rojo. ¿Qué haces?',
+    titulo: 'Vuelta a la derecha en rojo',
+    pregunta: 'Quieres dar vuelta a la derecha y el semáforo está en rojo. ¿Qué haces?',
     escena: 'vuelta',
     opciones: [
       {
@@ -86,16 +86,18 @@ export const SITUACIONES: Situacion[] = [
         explicacion: 'La vuelta continua a la derecha se permite con luz roja, pero primero te detienes y observas a ambos lados.',
       },
       {
+        id: 'esperar',
+        texto: 'Está en rojo, así que espero el verde para dar vuelta',
+        infraccion: null,
+        tambienValida: true,
+        explicacion:
+          'Esperar el verde no es infracción: la vuelta continua en rojo está permitida, pero no es obligatoria. También podrías detenerte, observar a ambos lados y girar.',
+      },
+      {
         id: 'sin-alto',
         texto: 'Girar sin detenerme, porque la vuelta es continua',
         infraccion: '308-I',
         explicacion: '“Continua” no significa sin alto. Con luz roja debes detenerte antes de girar.',
-      },
-      {
-        id: 'despacio',
-        texto: 'Bajar la velocidad y girar sin llegar a detenerme',
-        infraccion: '308-I',
-        explicacion: 'Reducir la velocidad no equivale a detenerse. El alto debe ser completo.',
       },
       {
         id: 'seguir',
@@ -110,6 +112,12 @@ export const SITUACIONES: Situacion[] = [
         texto:
           'Al llegar a la intersección, si el semáforo marca luz roja deberá detenerse y observar a ambos lados para ver si no existen peatones o vehículos que estén cruzando en ese momento, antes de proceder a dar la vuelta;',
         pagina: 107,
+      },
+      {
+        ref: 'Art. 251, párrafo posterior a la fracción IV',
+        texto:
+          'La vuelta continua a la derecha con precaución, en cruceros con semáforo en luz roja no es obligatoria,',
+        pagina: 108,
       },
     ],
   },

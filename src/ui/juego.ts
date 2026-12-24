@@ -24,6 +24,8 @@ const GRAVEDAD = { leve: 'Leve', grave: 'Grave', 'muy-grave': 'Muy grave' };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const pts = (n: number) => `${n} ${n === 1 ? 'punto' : 'puntos'}`;
+/** Respuesta correcta que se muestra como ejemplo. */
+const principal = (s: Situacion) => s.opciones.find((x) => !x.infraccion && !x.tambienValida)!;
 const infraccionDe = (o: Opcion): Infraccion | null => (o.infraccion ? INFRACCIONES[o.infraccion] : null);
 
 const cita = (c: Cita) =>
@@ -287,7 +289,7 @@ export class Juego {
     this.e.reposar(false);
     if (!(await this.ver(m.resultados[o.id], bien ? 'Así sí' : 'Tu decisión', bien ? 'bien' : 'mal'))) return;
     if (!bien) {
-      const correcta = s.opciones.find((x) => !x.infraccion)!;
+      const correcta = principal(s);
       this.e.reposar(false);
       if (!(await this.ver(m.resultados[correcta.id], 'Así sí', 'bien'))) return;
     }
@@ -300,8 +302,8 @@ export class Juego {
   }
 
   private resumen(o: Opcion) {
-    const i = infraccionDe(o)!;
-    return `${i.articulo}, ${GRAVEDAD[i.gravedad].toLowerCase()}`;
+    const i = infraccionDe(o);
+    return i ? `${i.articulo}, ${GRAVEDAD[i.gravedad].toLowerCase()}` : 'Opción válida, sin infracción';
   }
 
   private tarjeta(i: Infraccion) {
@@ -325,11 +327,11 @@ export class Juego {
       ${s.aviso ? `<p class="nota">${esc(s.aviso)}</p>` : ''}
       ${falta ? `<h2>Infracción</h2>${this.tarjeta(falta)}` : ''}
       <h2>La regla</h2>
-      ${bien ? '' : `<p>Lo correcto: <b>${esc(s.opciones.find((x) => !x.infraccion)!.texto)}</b></p>`}
+      ${bien ? '' : `<p>Lo correcto: <b>${esc(principal(s).texto)}</b></p>`}
       <details ${bien ? 'open' : ''}><summary>${esc(s.fundamento.map((c) => c.ref).join('; '))}</summary>${s.fundamento.map(cita).join('')}</details>
       <h2>Las otras opciones</h2>
-      ${s.opciones.filter((x) => x !== o && x.infraccion).map((x) => `<details><summary>${esc(x.texto)}</summary>
-        <p>${esc(x.explicacion)}</p><p class="nota">${esc(this.resumen(x))}</p></details>`).join('') || '<p>No hay más opciones incorrectas en esta situación.</p>'}
+      ${s.opciones.filter((x) => x !== o && (bien || x !== principal(s))).map((x) => `<details><summary>${esc(x.texto)}</summary>
+        <p>${esc(x.explicacion)}</p><p class="nota">${esc(this.resumen(x))}</p></details>`).join('') || '<p>No hay más opciones en esta situación.</p>'}
       </section><footer class="pie"><button class="principal" data-sigue>${fin ? 'Ver resultado' : 'Siguiente'}</button></footer>`);
     this.al('[data-sigue]', () => {
       if (R.suspendida(this.licencia)) this.suspension();

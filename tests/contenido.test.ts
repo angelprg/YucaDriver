@@ -19,7 +19,9 @@ describe('citas textuales', () => {
 describe('situaciones', () => {
   for (const s of SITUACIONES)
     it(s.id, () => {
-      expect(s.opciones.filter((o) => o.infraccion === null)).toHaveLength(1);
+      // Una respuesta principal; las demás válidas deben marcarse a propósito.
+      expect(s.opciones.filter((o) => o.infraccion === null && !o.tambienValida)).toHaveLength(1);
+      expect(s.opciones.some((o) => o.tambienValida && o.infraccion)).toBe(false);
       const faltas = s.opciones.flatMap((o) => (o.infraccion ? [INFRACCIONES[o.infraccion]] : []));
       expect(faltas.every(Boolean)).toBe(true);
       // Una sola regla por pregunta: no se mezclan artículos entre opciones.

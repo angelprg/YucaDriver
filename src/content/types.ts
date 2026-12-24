@@ -22,8 +22,10 @@ export interface Infraccion {
 export interface Opcion {
   id: string;
   texto: string;
-  /** Infracción que comete esta opción; null = opción correcta. */
+  /** Infracción que comete esta opción; null = opción válida. */
   infraccion: string | null;
+  /** Alternativa que el reglamento también permite, además de la respuesta principal. */
+  tambienValida?: true;
   explicacion: string;
 }
 

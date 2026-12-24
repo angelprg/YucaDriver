@@ -60,8 +60,21 @@ export function vuelta(): Mundo {
           { texto: '3. Gira', tono: 'verde', en: 'tu', de: 3.8, a: 6.4 },
         ],
       },
+      esperar: {
+        dura: 6.6,
+        eventos: [[3.8, () => luz.luz('verde')]],
+        flecha: { actor: 'tu', hasta },
+        pistas: {
+          tu: { ruta: giro, direccional: 'der', claves: [[0, antes], [1.7, [D, frente]], [4.2, [D, frente]], [5.8, [12.2, 3.2]], [6.8, [22, 2]]] },
+          amarillo: { ruta: giro, direccional: 'der', claves: [[0, [11.2, 4.3]], [3, [36, 2]], [5, [58, 2]]] },
+        },
+        camara,
+        avisos: [
+          { texto: 'Esperas el verde', tono: 'verde', en: 'tu', de: 1.6, a: 3.8 },
+          { texto: 'Verde: gira', tono: 'verde', en: 'tu', de: 3.9, a: 6.6 },
+        ],
+      },
       'sin-alto': mal(3.6, [[0, antes], [1.6, [D, 9]], [2.5, [12.2, 3.2]], [3.8, [24, 2]]], 'No te detuviste'),
-      despacio: mal(5.6, [[0, antes], [3, [D, 11.5]], [4.6, [12.2, 3.2]], [5.8, [20, 2]]], 'Lento no es alto'),
       seguir: mal(4.8, [[0, antes], [2, [D, 9.5]], [3.4, [12.2, 3.2]], [5, [22, 2]]], 'Falta tu propio alto', 4.6),
     },
   };

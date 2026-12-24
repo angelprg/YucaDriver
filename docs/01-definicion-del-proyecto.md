@@ -60,6 +60,8 @@ El reglamento **acumula** puntos hasta 9. El juego muestra lo mismo como cuenta 
 4. Una infracción sin fila en el catálogo ni mención en los arts. 446 y 447 es leve (art. 445). Se muestra "sin monto específico".
 5. Las multas se muestran en UMA, no en pesos, porque el valor de la UMA no está en el RLTV.
 
+**Respuestas válidas adicionales:** si el reglamento permite más de una conducta, la pregunta puede tener dos respuestas válidas. Ambas cuentan como acierto y no restan puntos. Ejemplo: en D04, esperar el verde es válido porque el art. 251 dice que la vuelta continua en rojo no es obligatoria.
+
 ## 5. Selector de criterio legal
 
 Cada situación lleva una etiqueta: **C** (clara), **G** (solo hay discrepancia en la gravedad o la sanción) o **A** (texto ambiguo o que exige interpretación).
@@ -134,7 +136,7 @@ Se supera un nivel al terminar las 8 situaciones con al menos 1 punto. La califi
 | D01 | G | Solo puedes ir a 65 km/h en el Periférico; elige carril | 236 II (−3) | ✓ C: derecho | A: izquierdo · B: central |
 | D02 | C | Transporte escolar detenido con luces de advertencia | 257 XIII (−1) | ✓ Esperar detrás | Adelantarlo despacio · Adelantarlo si no ves niños · Adelantarlo antes de que bajen |
 | D03 | C | Elige dónde estacionarte según la distancia a la intersección | 265 I (−1) | ✓ A: a 16 m | B: a 14 m · C: a 10 m · D: a 5 m |
-| D04 | C | Vuelta continua a la derecha con semáforo en rojo, sin peatones | 308 I (−3) | ✓ Detenerte, observar a ambos lados y girar | Girar sin detenerte, por ser vuelta continua · Bajar la velocidad sin detenerte · Girar detrás del auto que ya hizo su alto |
+| D04 | C | Vuelta a la derecha con semáforo en rojo, sin peatones | 308 I (−3) | ✓ Detenerte, observar a ambos lados y girar · ✓ Esperar el verde para dar vuelta (también válida, art. 251) | Girar sin detenerte, por ser vuelta continua · Girar detrás del auto que ya hizo su alto |
 | D05 | C | Avería en una carretera de un solo sentido: ¿dónde colocas los dispositivos? | 262 I (−1) | ✓ Tres, a 150, 100 y 50 m hacia atrás | Tres, a 50, 30 y 10 m · Uno, a 150 m · Dos, a 100 y 50 m |
 | D06 | C | Semáforo con rojo intermitente | 308 III (−1) | ✓ Alto, verificar y continuar | Solo reducir la velocidad · Seguir si no viene nadie · Detenerte después de la línea |
 | D07 | C | Te pasaste de tu salida en una vía de circulación continua | 221 (−1) | ✓ Seguir y volver por una ruta permitida | Reversa de 30 m · Reversa de 10 m · Reversa con luces intermitentes |
