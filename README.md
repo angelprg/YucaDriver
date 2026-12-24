@@ -9,6 +9,7 @@ npm install
 npm run dev           # desarrollo
 npm test              # reglas y citas contra el reglamento
 npm run build         # sitio estático en dist/
+npm run build:comparar # dos estilos de la glorieta en dist-comparar/
 npm run build:single  # un solo HTML en dist-single/
 ```
 

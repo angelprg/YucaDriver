@@ -2,7 +2,7 @@ import { Mesh, MeshBasicMaterial, PlaneGeometry, Vector3 } from 'three';
 import { INFRACCIONES } from '../content/infracciones';
 import { SITUACIONES } from '../content/situaciones';
 import type { Cita, Criterio, Infraccion, Nivel, Opcion, Situacion } from '../content/types';
-import { Escenario, type Aviso, type Clip } from '../engine/escenario';
+import { Escenario, type Aviso, type Clip, type Estilo } from '../engine/escenario';
 import { flecha } from '../engine/piezas';
 import { Trayecto } from '../engine/trayecto';
 import { cargar, guardar } from '../game/guardado';
@@ -40,6 +40,8 @@ export class Juego {
   private indice = 0;
   private historial: { s: Situacion; o: Opcion }[] = [];
   private limpiar: (() => void)[] = [];
+  /** Si existe, es una partida de comparación: no guarda avance y al salir regresa a su página. */
+  private prueba: { ids: string[]; otra: () => void; salir: () => void } | null = null;
 
   constructor(lienzo: HTMLCanvasElement, capa: HTMLElement, private ui: HTMLElement) {
     this.e = new Escenario(lienzo, capa);
@@ -87,9 +89,46 @@ export class Juego {
     </header>`;
   }
 
+  // ───────── comparación de estilos ─────────
+
+  estilo(e: Estilo) {
+    this.e.estilo = e;
+    S.sonido.retro = e === 'pixel';
+    this.ui.parentElement!.classList.toggle('pixel', e === 'pixel');
+  }
+
+  retrato(escena: string, e: Estilo): string {
+    this.estilo(e);
+    const m = mundo(escena);
+    this.e.cargar(m);
+    return this.e.retrato(m.resultados.B, 2.7, { x: 8, z: 11, d: 104 });
+  }
+
+  probar(prueba: { ids: string[]; otra: () => void; salir: () => void }) {
+    this.prueba = prueba;
+    this.nivel = 'medio';
+    this.licencia = R.licenciaNueva();
+    this.historial = [];
+    this.indice = 0;
+    this.cola = prueba.ids.map((id) => SITUACIONES.find((s) => s.id === id)!);
+    void this.situacion();
+  }
+
+  private finPrueba({ otra, salir }: { otra: () => void; salir: () => void }) {
+    const bien = this.historial.filter((h) => !h.o.infraccion).length;
+    this.pantalla('hoja', `<section class="lectura"><header class="veredicto bien"><h1>Fin de la prueba</h1>${this.puntosHtml()}</header>
+      <p class="marcador"><b>${bien}</b> de ${this.historial.length} aciertos</p>
+      <p>Ahora prueba la otra versión. Las preguntas son las mismas; fíjate en cuál entiendes mejor qué hacer.</p>
+      ${this.repaso()}</section>
+      <footer class="pie"><button class="principal" data-otra>Jugar la otra versión</button><button class="texto" data-menu>Ver las dos</button></footer>`);
+    this.al('[data-otra]', otra);
+    this.al('[data-menu]', salir);
+  }
+
   // ───────── portada y menús ─────────
 
   portada() {
+    if (this.prueba) return this.prueba.salir();
     this.e.cargar(mundo('glorieta'));
     this.e.pasear({ x: 2, z: 3, d: 72 });
     this.pantalla('portada', `
@@ -352,6 +391,7 @@ export class Juego {
   }
 
   private resultado() {
+    if (this.prueba) return this.finPrueba(this.prueba);
     const sig = R.siguienteNivel(this.nivel);
     if (sig && !this.g.abiertos.includes(sig)) {
       this.g.abiertos.push(sig);

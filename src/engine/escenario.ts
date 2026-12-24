@@ -3,7 +3,10 @@ import {
   Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Group,
 } from 'three';
 import type { Auto, Persona } from './piezas';
+import { Pixelado } from './pixelado';
 import { interpolar, Trayecto, type P } from './trayecto';
+
+export type Estilo = '3d' | 'pixel';
 
 /** Clave de movimiento: segundo y lugar (un punto de la ruta o metros recorridos). */
 export type Clave = [t: number, lugar: P | number];
@@ -68,10 +71,10 @@ export class Escenario {
   private sacudida = 0;
   private sol: DirectionalLight;
   velocidad = 1;
+  private pixelado: Pixelado | null = null;
 
   constructor(private lienzo: HTMLCanvasElement, private capa: HTMLElement) {
     this.r = new WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
-    this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.r.shadowMap.enabled = true;
     this.r.shadowMap.type = PCFShadowMap;
     this.r.toneMapping = ACESFilmicToneMapping;
@@ -95,9 +98,29 @@ export class Escenario {
   private ajustar() {
     const { clientWidth: w, clientHeight: h } = this.lienzo.parentElement!;
     if (!w || !h) return;
-    this.r.setSize(w, h, false);
+    if (this.pixelado) this.pixelado.ajustar(w, h);
+    else {
+      this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
+      this.r.setSize(w, h, false);
+    }
     this.camara.aspect = w / h;
     this.camara.updateProjectionMatrix();
+  }
+
+  set estilo(e: Estilo) {
+    this.pixelado?.quitar();
+    this.pixelado = e === 'pixel' ? new Pixelado(this.r) : null;
+    this.ajustar();
+  }
+
+  /** Imagen fija del mundo cargado, para mostrarla como miniatura. */
+  retrato(clip: Clip, t: number, v: Vista): string {
+    this.detener();
+    this.colocar(this.preparar(clip), t, 0);
+    this.vista = v;
+    [this.margen, this.techo, this.margenMeta, this.techoMeta] = [0, 0, 0, 0];
+    this.pintar(performance.now());
+    return this.lienzo.toDataURL('image/png');
   }
 
   /** Píxeles ocultos bajo el panel inferior: el encuadre se centra en lo visible. */
@@ -290,6 +313,7 @@ export class Escenario {
       const px = MathUtils.clamp(((p.x + 1) / 2) * w + corre, medio, w - medio);
       el.style.transform = `translate(${px}px, ${((1 - p.y) / 2) * h}px) translate(-50%, -50%)`;
     }
-    this.r.render(this.escena, c);
+    if (this.pixelado) this.pixelado.pintar(this.escena, c);
+    else this.r.render(this.escena, c);
   }
 }

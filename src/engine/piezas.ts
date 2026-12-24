@@ -7,11 +7,11 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { azar, liso, type Materiales } from './materiales';
 import { Trayecto, type P } from './trayecto';
 
-const sombra = <T extends Object3D>(o: T): T => {
+export const sombra = <T extends Object3D>(o: T): T => {
   o.traverse((m) => { m.castShadow = m.receiveShadow = true; });
   return o;
 };
-const malla = (g: BufferGeometry, m: Material, x = 0, y = 0, z = 0) => {
+export const malla = (g: BufferGeometry, m: Material | Material[], x = 0, y = 0, z = 0) => {
   const o = new Mesh(g, m);
   o.position.set(x, y, z);
   return o;
@@ -121,11 +121,11 @@ export function paso(m: Materiales, eje: 'x' | 'z', desde: number, hasta: number
   return unir(gs, m.pintura);
 }
 
-export function circuloDiscontinuo(m: Materiales, r: number): Mesh {
+export function circuloDiscontinuo(m: Materiales, r: number, ancho = 0.16): Mesh {
   const n = Math.round((2 * Math.PI * r) / 3.4);
   return unir(Array.from({ length: n }, (_, i) => {
     const a = (i / n) * 2 * Math.PI;
-    return raya(0.16, 1.7, r * Math.cos(a), r * Math.sin(a), -a);
+    return raya(ancho, 1.7, r * Math.cos(a), r * Math.sin(a), -a);
   }), m.pintura);
 }
 

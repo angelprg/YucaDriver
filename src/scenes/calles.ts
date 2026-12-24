@@ -1,6 +1,10 @@
 import { Group } from 'three';
 import { crearMateriales, type Materiales } from '../engine/materiales';
 import * as Z from '../engine/piezas';
+import * as Y from '../engine/yucatan';
+
+/** Ambientación yucateca, en prueba. Se activa antes de crear las escenas. */
+export const ambiente = { yucateco: false };
 
 /** Límite lejano del encuadre para que el semáforo del cruce se vea completo. */
 export const LUZ = -12.5;
@@ -28,6 +32,29 @@ export function entorno(g: Group, hx: number, hz: number, semilla: number, esqui
       g.add(Z.arbusto(sx * (hx + 6.4 + r() * 3), z + 3 + r() * 2, 0.9 + r() * 0.5));
     }
   }
+}
+
+/** Glorieta yucateca: casonas, albarradas, flamboyanes y vida de banqueta. */
+export function entornoYucateco(g: Group, hx: number) {
+  const r = Z.semilla(8);
+  const [b, giro] = [hx + 3.3, Math.PI / 2];
+  for (const sx of [-1, 1]) {
+    const [c1, c2, c3, c4] = sx > 0 ? ['#e9b13b', '#d96a52', '#5fa7ab', '#e58aa0'] : ['#6fae8f', '#e6c65a', '#d9774a', '#7f9fd0'];
+    g.add(
+      Y.casona(sx * (hx + 11.5), 24.5, 13, 10, c1, -sx * giro), Y.casona(sx * (hx + 11.5), 41, 13, 10, c2, -sx * giro),
+      Y.casona(sx * (hx + 12), -23, 13, 10, c3), Y.casona(sx * (hx + 12), -38, 13, 10, c4),
+      Y.casona(sx * (hx + 28), 22, 12, 10, c4, Math.PI), Y.casona(sx * (hx + 28), -22, 12, 10, c1),
+    );
+    for (const sz of [-1, 1]) g.add(Y.albarrada([
+      [sx * b, sz * 60, sx * b, sz * 27], [sx * b, sz * 22.5, sx * b, sz * 14], [sx * b, sz * 14, sx * 14, sz * b],
+      [sx * 14, sz * b, sx * 24, sz * b], [sx * 28, sz * b, sx * 60, sz * b],
+    ], 5 + sx + sz * 3));
+    for (const [x, z, flor] of [[b + 1.9, 15.2, 1], [b + 2, 33, 1], [b + 2.2, -16, 1], [b + 1.6, -30, 0], [b + 1.6, 48, 0], [30, 13.8, 0], [30, -13.8, 1]] as const) {
+      g.add(flor ? Z.arbol(sx * x, z, r, true) : Z.palmera(sx * x, z, 5 + r(), r));
+    }
+    for (const z of [18.5, 29, 37, -19, -27]) g.add(Y.buganvilia(sx * (b + 1), z, 1.2));
+  }
+  g.add(Y.marquesitas(hx + 1.7, 23.5), Y.confidente(hx + 1.5, 29.5, 0.5), Y.confidente(-hx - 1.5, 25, 1.2), Y.confidente(hx + 1.5, -22, 1));
 }
 
 /** Cruce de una avenida con camellón (norte-sur) y una calle de doble sentido. */

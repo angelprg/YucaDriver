@@ -2,8 +2,9 @@ import { Group, Shape } from 'three';
 import { liso } from '../engine/materiales';
 import type { Clip, Mundo, Pista } from '../engine/escenario';
 import * as Z from '../engine/piezas';
+import * as Y from '../engine/yucatan';
 import type { P } from '../engine/trayecto';
-import { entorno, materiales } from './calles';
+import { ambiente, entorno, entornoYucateco, materiales } from './calles';
 
 const [HX, R, ISLA] = [7.75, 13.5, 5.5];
 
@@ -19,16 +20,18 @@ const ANTES: P = [A, 27];
 /** Glorieta de dos carriles con el auto del jugador y otro rojo. */
 function base() {
   const m = materiales();
+  // Más gruesa en la prueba de estilos, para que no se rompa al pixelar.
+  const linea = ambiente.yucateco ? 0.3 : 0.16;
   const g = new Group();
   g.add(Z.suelo(m));
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(Z.esquina(m, sx, sz, HX, HX, 0, R));
 
-  // Isleta central con palmera y arbustos.
+  // Isleta central.
   g.add(Z.losa(circulo(ISLA), 0.18, liso('#ebe7dd')), Z.losa(circulo(ISLA - 0.25), 0.2, m.banqueta), Z.losa(circulo(ISLA - 1.4), 0.3, m.pasto));
-  const r = Z.semilla(3);
-  g.add(Z.palmera(0, 0, 5.4, r));
-  for (let i = 0; i < 9; i++) g.add(Z.arbusto(Math.cos(i * 0.698) * 2.9, Math.sin(i * 0.698) * 2.9, 0.85));
-  g.add(Z.circuloDiscontinuo(m, 9.5));
+  g.add(ambiente.yucateco ? Y.monumento() : Z.palmera(0, 0, 5.4, Z.semilla(3)));
+  if (ambiente.yucateco) for (let i = 0; i < 12; i++) g.add(Y.buganvilia(Math.cos(i * 0.5236) * 4.55, Math.sin(i * 0.5236) * 4.55, 0.8));
+  else for (let i = 0; i < 9; i++) g.add(Z.arbusto(Math.cos(i * 0.698) * 2.9, Math.sin(i * 0.698) * 2.9, 0.85));
+  g.add(Z.circuloDiscontinuo(m, 9.5, linea));
 
   // Los cuatro accesos son iguales: se construye uno y se gira.
   for (let k = 0; k < 4; k++) {
@@ -36,14 +39,15 @@ function base() {
     a.add(
       Z.camellon(m, 0, 21.4, 78, 1.5),
       Z.paso(m, 'x', -HX, HX, 18.4),
-      Z.discontinua(m, [4.25, 21], [4.25, 72]),
-      Z.discontinua(m, [-4.25, 21], [-4.25, 72]),
+      Z.discontinua(m, [4.25, 21], [4.25, 72], linea),
+      Z.discontinua(m, [-4.25, 21], [-4.25, 72], linea),
       Z.continua(m, 4.25, 21, 7, 0.4),
     );
     a.rotation.y = (k * Math.PI) / 2;
     g.add(a);
   }
-  entorno(g, HX, 14, 21);
+  if (ambiente.yucateco) entornoYucateco(g, HX);
+  else entorno(g, HX, 14, 21);
 
   const actores = { tu: Z.auto('#1f62d6'), rojo: Z.auto('#d8232a') };
   g.add(...Object.values(actores));
