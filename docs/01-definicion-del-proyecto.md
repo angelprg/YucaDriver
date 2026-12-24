@@ -62,6 +62,17 @@ El reglamento **acumula** puntos hasta 9. El juego muestra lo mismo como cuenta 
 
 **Respuestas válidas adicionales:** si el reglamento permite más de una conducta, la pregunta puede tener dos respuestas válidas. Ambas cuentan como acierto y no restan puntos. Ejemplo: en D04, esperar el verde es válido porque el art. 251 dice que la vuelta continua en rojo no es obligatoria.
 
+**Lugares emblemáticos:** cada escena recrea un sitio de Mérida y lo presenta con una toma corta y su nombre, una vez por partida.
+
+| Escena | Lugar |
+|---|---|
+| Glorieta (M01, M02, M13) | Monumento a la Patria |
+| Semáforo (F01) | Palacio Cantón |
+| Vuelta a la derecha en rojo (D04) | Gran Museo del Mundo Maya |
+| Vuelta con auto adelante (D13) | Casas Cámara |
+
+Son versiones simplificadas, hechas a partir de descripciones publicadas y sin fotografías a la vista: colores y proporciones son aproximados y conviene revisarlos. El trazo de las calles, los carriles y las señales son del juego, no los del lugar real; el juego lo avisa en "Cómo se juega". El lugar nunca debe tapar lo necesario para decidir.
+
 **Señalización visible:** la escena muestra todo lo que hace falta para decidir. El semáforo queda siempre a la vista, sin letreros encima. En las vueltas continuas hay un letrero; es una ayuda visual del juego, porque el art. 251 permite la maniobra sin exigir señal. Su formato (rectángulo horizontal blanco con letras, símbolo y filete negros) sigue el art. 316.
 
 ## 5. Selector de criterio legal

@@ -2,7 +2,7 @@ import { Mesh, MeshBasicMaterial, PlaneGeometry, Vector3 } from 'three';
 import { INFRACCIONES } from '../content/infracciones';
 import { SITUACIONES } from '../content/situaciones';
 import type { Cita, Criterio, Infraccion, Nivel, Opcion, Situacion } from '../content/types';
-import { Escenario, type Aviso, type Clip, type Estilo } from '../engine/escenario';
+import { Escenario, type Aviso, type Clip, type Mundo, type Pista } from '../engine/escenario';
 import { flecha } from '../engine/piezas';
 import { Trayecto } from '../engine/trayecto';
 import { cargar, guardar } from '../game/guardado';
@@ -40,8 +40,8 @@ export class Juego {
   private indice = 0;
   private historial: { s: Situacion; o: Opcion }[] = [];
   private limpiar: (() => void)[] = [];
-  /** Si existe, es una partida de comparación: no guarda avance y al salir regresa a su página. */
-  private prueba: { ids: string[]; otra: () => void; salir: () => void } | null = null;
+  /** Lugares ya presentados en esta partida. */
+  private vistos = new Set<string>();
 
   constructor(lienzo: HTMLCanvasElement, capa: HTMLElement, private ui: HTMLElement) {
     this.e = new Escenario(lienzo, capa);
@@ -89,46 +89,9 @@ export class Juego {
     </header>`;
   }
 
-  // ───────── comparación de estilos ─────────
-
-  estilo(e: Estilo) {
-    this.e.estilo = e;
-    S.sonido.retro = e === 'pixel';
-    this.ui.parentElement!.classList.toggle('pixel', e === 'pixel');
-  }
-
-  retrato(escena: string, e: Estilo): string {
-    this.estilo(e);
-    const m = mundo(escena);
-    this.e.cargar(m);
-    return this.e.retrato(m.resultados.B, 2.7, { x: 8, z: 11, d: 104 });
-  }
-
-  probar(prueba: { ids: string[]; otra: () => void; salir: () => void }) {
-    this.prueba = prueba;
-    this.nivel = 'medio';
-    this.licencia = R.licenciaNueva();
-    this.historial = [];
-    this.indice = 0;
-    this.cola = prueba.ids.map((id) => SITUACIONES.find((s) => s.id === id)!);
-    void this.situacion();
-  }
-
-  private finPrueba({ otra, salir }: { otra: () => void; salir: () => void }) {
-    const bien = this.historial.filter((h) => !h.o.infraccion).length;
-    this.pantalla('hoja', `<section class="lectura"><header class="veredicto bien"><h1>Fin de la prueba</h1>${this.puntosHtml()}</header>
-      <p class="marcador"><b>${bien}</b> de ${this.historial.length} aciertos</p>
-      <p>Ahora prueba la otra versión. Las preguntas son las mismas; fíjate en cuál entiendes mejor qué hacer.</p>
-      ${this.repaso()}</section>
-      <footer class="pie"><button class="principal" data-otra>Jugar la otra versión</button><button class="texto" data-menu>Ver las dos</button></footer>`);
-    this.al('[data-otra]', otra);
-    this.al('[data-menu]', salir);
-  }
-
   // ───────── portada y menús ─────────
 
   portada() {
-    if (this.prueba) return this.prueba.salir();
     this.e.cargar(mundo('glorieta'));
     this.e.pasear({ x: 2, z: 3, d: 72 });
     this.pantalla('portada', `
@@ -167,6 +130,8 @@ export class Juego {
       <p>El reglamento acumula puntos y suspende la licencia al llegar a 9 (arts. 453 y 454). Aquí ves los que te quedan.</p>
       <h2>Reglas propias del juego</h2>
       <p>No vienen del reglamento: que cada nivel represente un año y reinicie tus puntos, la dificultad, el desbloqueo de niveles y los tres criterios legales.</p>
+      <h2>Los lugares</h2>
+      <p>Recrean sitios de Mérida de forma simplificada. El trazo de las calles, los carriles y las señales son del juego, no los del lugar real.</p>
       <h2>Aviso</h2>
       <p>Juego educativo no oficial. No es asesoría jurídica. Usa el Reglamento de la Ley de Tránsito y Vialidad del Estado de Yucatán, con la reforma del 26 de mayo de 2025. Los municipios pueden tener reglamento propio (art. 3).</p>
       <button class="principal" data-volver>Volver</button></section>`);
@@ -192,6 +157,7 @@ export class Juego {
     this.nivel = nivel;
     this.licencia = R.licenciaNueva();
     this.historial = [];
+    this.vistos.clear();
     this.indice = 0;
     this.cola = R.elegirSituaciones(SITUACIONES, nivel, this.g.criterio);
     this.pantalla('portada', `
@@ -252,10 +218,22 @@ export class Juego {
     return sigue;
   }
 
+  /** Toma de llegada con el nombre del lugar, una vez por partida. */
+  private async presentar(m: Mundo): Promise<boolean> {
+    const { nombre, vista } = m.lugar;
+    if (this.vistos.has(nombre)) return true;
+    this.vistos.add(nombre);
+    this.e.mirar({ ...vista, d: vista.d * 1.12 });
+    const quietos = Object.fromEntries(Object.entries(m.intro.pistas).map(([id, p]): [string, Pista] =>
+      [id, { ruta: p.ruta, claves: [[0, p.claves[0][1]], [9, p.claves[0][1]]] }]));
+    return this.ver({ dura: 2.8, pistas: quietos, camara: [[0, { ...vista, d: vista.d * 1.08 }], [2.8, vista]] }, esc(nombre), 'neutro');
+  }
+
   private async situacion() {
     const s = this.cola[this.indice];
     const m = mundo(s.escena);
     this.e.cargar(m);
+    if (!(await this.presentar(m))) return;
     if (await this.ver(m.intro, esc(s.titulo), 'neutro')) this.preguntar(s);
   }
 
@@ -391,7 +369,6 @@ export class Juego {
   }
 
   private resultado() {
-    if (this.prueba) return this.finPrueba(this.prueba);
     const sig = R.siguienteNivel(this.nivel);
     if (sig && !this.g.abiertos.includes(sig)) {
       this.g.abiertos.push(sig);

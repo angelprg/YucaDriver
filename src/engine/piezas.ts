@@ -1,6 +1,6 @@
 import {
   BoxGeometry, BufferGeometry, CanvasTexture, CapsuleGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute,
-  Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, Shape, ShapeGeometry, SphereGeometry, SRGBColorSpace,
+  Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, Shape, ShapeGeometry, SphereGeometry, SRGBColorSpace,
   Vector3, type Material,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -20,6 +20,32 @@ export const malla = (g: BufferGeometry, m: Material | Material[], x = 0, y = 0,
 // ───────── suelo ─────────
 
 /** Forma en planta (x, z) extruida hacia arriba; UV en metros. */
+/** Une las piezas que comparten material para dibujar menos objetos. */
+export function fundir(g: Group): Group {
+  g.updateMatrixWorld(true);
+  const base = g.matrixWorld.clone().invert();
+  const grupos = new Map<Material, BufferGeometry[]>();
+  const salida = new Group();
+  salida.applyMatrix4(g.matrix);
+  const quedan: Mesh[] = [];
+  g.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    if (o instanceof InstancedMesh || Array.isArray(o.material)) return void quedan.push(o);
+    const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()) as BufferGeometry;
+    for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(k)) geo.deleteAttribute(k);
+    geo.applyMatrix4(new Matrix4().multiplyMatrices(base, o.matrixWorld));
+    grupos.set(o.material, [...(grupos.get(o.material) ?? []), geo]);
+  });
+  for (const o of quedan) {
+    const m = new Matrix4().multiplyMatrices(base, o.matrixWorld);
+    o.removeFromParent();
+    m.decompose(o.position, o.quaternion, o.scale);
+    salida.add(o);
+  }
+  for (const [mat, gs] of grupos) salida.add(new Mesh(mergeGeometries(gs), mat));
+  return sombra(salida);
+}
+
 export function losa(forma: Shape, alto: number, mat: Material, y = 0): Mesh {
   const g = new ExtrudeGeometry(forma, { depth: alto, bevelEnabled: false, curveSegments: 20 });
   g.rotateX(Math.PI / 2);

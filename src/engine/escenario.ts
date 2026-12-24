@@ -3,10 +3,7 @@ import {
   Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Group,
 } from 'three';
 import type { Auto, Persona } from './piezas';
-import { Pixelado } from './pixelado';
 import { interpolar, Trayecto, type P } from './trayecto';
-
-export type Estilo = '3d' | 'pixel';
 
 /** Clave de movimiento: segundo y lugar (un punto de la ruta o metros recorridos). */
 export type Clave = [t: number, lugar: P | number];
@@ -16,7 +13,8 @@ export interface Pista {
   claves: Clave[];
   direccional?: 'izq' | 'der';
 }
-export interface Vista { x: number; z: number; d: number }
+/** Hacia dónde mira la cámara, a qué distancia y con qué inclinación en grados. */
+export interface Vista { x: number; z: number; d: number; e?: number }
 /** Zona que debe quedar completa en pantalla, de z0 (lejos) a z1 (cerca). La distancia se calcula. */
 export interface Encuadre { x: number; z0: number; z1: number }
 export interface Aviso { texto: string; tono: 'rojo' | 'verde' | 'azul' | 'oscuro' | 'senal'; en: string | [number, number, number]; de: number; a: number; lado?: Lado }
@@ -45,11 +43,18 @@ export interface Mundo {
   avisos: Aviso[];
   /** Regresa luces y objetos a su estado inicial. */
   inicio?(): void;
+  /** Sitio real en que se inspira la escena, y la toma con que se presenta. */
+  lugar: { nombre: string; vista: Vista };
   carriles?: { id: string; x: number; z: number; ancho: number; largo: number }[];
 }
 
 export const reducirMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ELEVACION = MathUtils.degToRad(57);
+const INCLINACION = 57;
+const ELEVACION = MathUtils.degToRad(INCLINACION);
+const mezclar = (a: Vista, b: Vista, u: number): Vista => ({
+  x: MathUtils.lerp(a.x, b.x, u), z: MathUtils.lerp(a.z, b.z, u), d: MathUtils.lerp(a.d, b.d, u),
+  e: MathUtils.lerp(a.e ?? INCLINACION, b.e ?? INCLINACION, u),
+});
 
 interface PistaLista { ruta: Trayecto; ts: number[]; ss: number[]; pista: Pista }
 
@@ -71,7 +76,6 @@ export class Escenario {
   private sacudida = 0;
   private sol: DirectionalLight;
   velocidad = 1;
-  private pixelado: Pixelado | null = null;
 
   constructor(private lienzo: HTMLCanvasElement, private capa: HTMLElement) {
     this.r = new WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
@@ -98,29 +102,10 @@ export class Escenario {
   private ajustar() {
     const { clientWidth: w, clientHeight: h } = this.lienzo.parentElement!;
     if (!w || !h) return;
-    if (this.pixelado) this.pixelado.ajustar(w, h);
-    else {
-      this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
-      this.r.setSize(w, h, false);
-    }
+    this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.r.setSize(w, h, false);
     this.camara.aspect = w / h;
     this.camara.updateProjectionMatrix();
-  }
-
-  set estilo(e: Estilo) {
-    this.pixelado?.quitar();
-    this.pixelado = e === 'pixel' ? new Pixelado(this.r) : null;
-    this.ajustar();
-  }
-
-  /** Imagen fija del mundo cargado, para mostrarla como miniatura. */
-  retrato(clip: Clip, t: number, v: Vista): string {
-    this.detener();
-    this.colocar(this.preparar(clip), t, 0);
-    this.vista = v;
-    [this.margen, this.techo, this.margenMeta, this.techoMeta] = [0, 0, 0, 0];
-    this.pintar(performance.now());
-    return this.lienzo.toDataURL('image/png');
   }
 
   /** Píxeles ocultos bajo el panel inferior: el encuadre se centra en lo visible. */
@@ -192,7 +177,7 @@ export class Escenario {
     const [t0, a] = cs[i];
     const [t1, b] = cs[i + 1] ?? cs[i];
     const u = t1 > t0 ? MathUtils.smoothstep(t, t0, t1) : 1;
-    return { x: MathUtils.lerp(a.x, b.x, u), z: MathUtils.lerp(a.z, b.z, u), d: MathUtils.lerp(a.d, b.d, u) };
+    return mezclar(a, b, u);
   }
 
   /** Reproduce un clip. Se resuelve al terminar o al llamar a `saltar`. */
@@ -219,7 +204,7 @@ export class Escenario {
       this.colocar(pistas, Math.min(t, c.dura), dt * this.velocidad);
       const v = this.vistaEn(camara, t);
       const u = reducirMovimiento() ? 1 : MathUtils.smoothstep(t, 0, 0.9);
-      this.vista = { x: MathUtils.lerp(inicio.x, v.x, u), z: MathUtils.lerp(inicio.z, v.z, u), d: MathUtils.lerp(inicio.d, v.d, u) };
+      this.vista = mezclar(inicio, v, u);
       for (const x of avisos) {
         const ver = t >= x.a.de && t < x.a.a;
         if (ver && !x.quitar) {
@@ -245,6 +230,9 @@ export class Escenario {
     return { fin, saltar: terminar };
   }
 
+  /** Corta directo a una vista, sin transición. */
+  mirar(v: Vista) { this.vista = v; }
+
   detener() {
     this.cortar?.();
     this.cuadro = null;
@@ -261,7 +249,7 @@ export class Escenario {
     let t = 0;
     this.cuadro = (dt) => {
       if (!reducirMovimiento()) t += dt;
-      this.vista = { x: v.x + Math.sin(t * 0.16) * 2.4, z: v.z + Math.cos(t * 0.13) * 1.8, d: v.d };
+      this.vista = { x: v.x + Math.sin(t * 0.16) * 2.4, z: v.z + Math.cos(t * 0.13) * 1.8, d: v.d, e: v.e };
     };
   }
 
@@ -295,15 +283,16 @@ export class Escenario {
     this.techo += (this.techoMeta - this.techo) * k;
     const { clientWidth: w, clientHeight: h } = this.lienzo.parentElement!;
     if (!w || !h) return;
-    const { x, z, d } = this.vista;
+    const { x, z, d, e = INCLINACION } = this.vista;
+    const inclina = MathUtils.degToRad(e);
     this.sacudida = Math.max(0, this.sacudida - dt);
     const s = this.sacudida * 0.7;
     const c = this.camara;
-    c.position.set(x + (Math.random() - 0.5) * s, d * Math.sin(ELEVACION), z + d * Math.cos(ELEVACION) + (Math.random() - 0.5) * s);
+    c.position.set(x + (Math.random() - 0.5) * s, d * Math.sin(inclina), z + d * Math.cos(inclina) + (Math.random() - 0.5) * s);
     c.lookAt(x, 0, z);
     c.setViewOffset(w, h, 0, (this.margen - this.techo) / 2, w, h);
     this.sol.target.position.set(x, 0, z);
-    this.sol.position.set(x - 24, 42, z - 15);
+    this.sol.position.set(x - 24, 42, z + 17);
     c.updateMatrixWorld();
     const p = new Vector3();
     for (const { el, pos, lado } of this.etiquetas) {
@@ -313,7 +302,6 @@ export class Escenario {
       const px = MathUtils.clamp(((p.x + 1) / 2) * w + corre, medio, w - medio);
       el.style.transform = `translate(${px}px, ${((1 - p.y) / 2) * h}px) translate(-50%, -50%)`;
     }
-    if (this.pixelado) this.pixelado.pintar(this.escena, c);
-    else this.r.render(this.escena, c);
+    this.r.render(this.escena, c);
   }
 }
