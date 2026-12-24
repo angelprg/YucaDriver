@@ -128,7 +128,7 @@ export class Juego {
       <h2>Reglas propias del juego</h2>
       <p>No vienen del reglamento: que cada nivel represente un año y reinicie tus puntos, la dificultad, el desbloqueo de niveles y los tres criterios legales.</p>
       <h2>Los lugares</h2>
-      <p>Recrean sitios de Mérida de forma simplificada. El trazo de las calles, los carriles y las señales son del juego, no los del lugar real.</p>
+      <p>Recrean sitios de Yucatán de forma simplificada. El trazo de las calles, los carriles y las señales son del juego, no los del lugar real.</p>
       <h2>Aviso</h2>
       <p>Juego educativo no oficial. No es asesoría jurídica. Usa el Reglamento de la Ley de Tránsito y Vialidad del Estado de Yucatán, con la reforma del 26 de mayo de 2025. Los municipios pueden tener reglamento propio (art. 3).</p>
       <button class="principal" data-volver>Volver</button></section>`);
@@ -223,14 +223,14 @@ export class Juego {
 
   private preguntar(s: Situacion) {
     const m = mundo(s.escena);
-    const carril = s.tipo === 'carril';
+    const carril = s.tipo !== 'decision';
     const opciones = carril ? s.opciones : R.barajar(s.opciones);
     let elegida: Opcion | null = null;
     this.pantalla('pregunta', `${this.barra()}
       <section class="panel"><h1>${esc(s.pregunta)}</h1>
-        ${carril ? '<p class="pista">Toca el carril en la calle o usa los botones.</p>' : ''}
-        <div class="opciones ${carril ? 'carriles' : ''}" role="radiogroup" aria-label="Opciones">
-          ${opciones.map((o, i) => `<button role="radio" aria-checked="false" data-op="${o.id}"><i>${carril ? o.id : 'ABCD'[i]}</i><span>${esc(carril ? o.texto.replace(/^Carril \w, /, '').replace(/^./, (x) => x.toUpperCase()) : o.texto)}</span></button>`).join('')}
+        ${carril ? `<p class="pista">Toca ${s.tipo === 'carril' ? 'el carril' : 'el lugar'} en la calle o usa los botones.</p>` : ''}
+        <div class="opciones ${carril ? (s.tipo === 'lugar' ? 'carriles lugares' : 'carriles') : ''}" role="radiogroup" aria-label="Opciones">
+          ${opciones.map((o, i) => `<button role="radio" aria-checked="false" data-op="${o.id}"><i>${carril ? o.id : 'ABCD'[i]}</i><span>${esc(carril ? o.texto.replace(/^(Carril|Lugar) \w, /, '').replace(/^./, (x) => x.toUpperCase()) : o.texto)}</span></button>`).join('')}
         </div>
         <div class="par"><button class="texto" data-repetir>Ver otra vez</button>
         <button class="principal" data-ok disabled>Confirmar</button></div>
@@ -246,14 +246,14 @@ export class Juego {
 
     // Carriles tocables sobre el pavimento.
     const franjas = (m.carriles ?? []).map((c) => {
-      const mat = new MeshBasicMaterial({ color: '#ffd93a', transparent: true, opacity: 0.4, depthWrite: false });
+      const mat = new MeshBasicMaterial({ color: s.tipo === 'lugar' ? '#ffffff' : '#ffd93a', transparent: true, opacity: 0.4, depthWrite: false });
       const o = new Mesh(new PlaneGeometry(c.ancho, c.largo).rotateX(-Math.PI / 2), mat);
       o.position.set(c.x, 0.05, c.z);
       this.e.escena.add(o);
       const el = document.createElement('span');
       el.className = 'letra';
       el.textContent = c.id;
-      const quitar = this.e.etiquetar(el, () => new Vector3(c.x, 0.1, c.z + 4.5));
+      const quitar = this.e.etiquetar(el, () => new Vector3(c.letra?.[0] ?? c.x, 0.1, c.letra?.[1] ?? c.z + 4.5));
       this.limpiar.push(() => {
         this.e.escena.remove(o);
         quitar();
@@ -361,7 +361,7 @@ export class Juego {
     const bien = this.historial.filter((h) => !h.o.infraccion).length;
     this.pantalla('hoja', `<section class="lectura"><header class="veredicto bien"><h1>Conservas tu licencia</h1>${this.puntosHtml()}</header>
       <p class="marcador"><b>${bien}</b> de ${this.historial.length} ${this.historial.length === 1 ? 'acierto' : 'aciertos'}</p>
-      <p>Nivel ${NOMBRE_NIVEL[this.nivel][0].toLowerCase()}, criterio ${NOMBRE_CRITERIO[this.g.criterio][0].toLowerCase()}. ${sig ? `Ya puedes jugar el nivel ${NOMBRE_NIVEL[sig][0].toLowerCase()}, con 9 puntos otra vez.` : 'Terminaste los tres niveles del prototipo.'}</p>
+      <p>Nivel ${NOMBRE_NIVEL[this.nivel][0].toLowerCase()}, criterio ${NOMBRE_CRITERIO[this.g.criterio][0].toLowerCase()}. ${sig ? `Ya puedes jugar el nivel ${NOMBRE_NIVEL[sig][0].toLowerCase()}, con 9 puntos otra vez.` : 'Terminaste los tres niveles.'}</p>
       ${this.repaso()}</section>
       <footer class="pie">${sig ? `<button class="principal" data-sig>Ir a nivel ${NOMBRE_NIVEL[sig][0].toLowerCase()}</button>` : ''}
       <div class="par"><button class="${sig ? 'texto' : 'principal'}" data-otra>Repetir nivel</button><button class="texto" data-menu>Menú</button></div></footer>`);

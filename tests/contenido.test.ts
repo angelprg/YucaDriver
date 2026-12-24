@@ -26,7 +26,7 @@ describe('situaciones', () => {
       expect(faltas.every(Boolean)).toBe(true);
       // Una sola regla por pregunta. Sin faltas solo si el reglamento permite todas las opciones.
       expect(new Set(faltas.map((f) => f.articulo.match(/Art\. (\d+)/)![1])).size).toBeLessThanOrEqual(1);
-      if (s.tipo === 'decision') expect(s.opciones).toHaveLength(4);
+      if (s.tipo !== 'carril') expect(s.opciones).toHaveLength(4);
       if (s.etiqueta !== 'C') expect(s.aviso).toBeTruthy();
     });
 });

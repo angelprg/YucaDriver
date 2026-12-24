@@ -34,7 +34,7 @@ export interface Situacion {
   id: string;
   nivel: Nivel;
   etiqueta: Etiqueta;
-  tipo: 'decision' | 'carril';
+  tipo: 'decision' | 'carril' | 'lugar';
   titulo: string;
   pregunta: string;
   escena: string;

@@ -11,8 +11,8 @@ import { dibujo } from './yucatan';
  * los colores y las proporciones son aproximados.
  */
 
-const caja = (w: number, h: number, d: number, m: Material, x: number, y: number, z: number) => malla(new BoxGeometry(w, h, d), m, x, y, z);
-const cilindro = (r0: number, r1: number, h: number, m: Material, x: number, y: number, z: number, n = 20) =>
+export const caja = (w: number, h: number, d: number, m: Material, x: number, y: number, z: number) => malla(new BoxGeometry(w, h, d), m, x, y, z);
+export const cilindro = (r0: number, r1: number, h: number, m: Material, x: number, y: number, z: number, n = 20) =>
   malla(new CylinderGeometry(r0, r1, h, n), m, x, y, z);
 
 // ───────── Monumento a la Patria ─────────

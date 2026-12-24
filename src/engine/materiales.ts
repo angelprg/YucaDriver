@@ -77,8 +77,14 @@ const banqueta = () =>
   });
 
 const mate = (map: CanvasTexture) => new MeshStandardMaterial({ map, roughness: 0.95 });
-export const liso = (color: string, roughness = 0.8, metalness = 0) =>
-  new MeshStandardMaterial({ color, roughness, metalness });
+const lisos = new Map<string, MeshStandardMaterial>();
+/** Material de un color. Se comparte entre piezas para poder unirlas: no modificar el resultado. */
+export function liso(color: string, roughness = 0.8, metalness = 0): MeshStandardMaterial {
+  const k = `${color}|${roughness}|${metalness}`;
+  let m = lisos.get(k);
+  if (!m) lisos.set(k, (m = new MeshStandardMaterial({ color, roughness, metalness })));
+  return m;
+}
 
 export const crearMateriales = () => ({
   asfalto: mate(asfalto()),

@@ -1,6 +1,6 @@
 # YucaDriver: definición del proyecto
 
-**Estado: plan aprobado.** Etapa 1 (prototipo con F01, M01, M02, M13, D04 y D13) en revisión. **Cambio del 24-dic-2026:** una sola infracción por pregunta; se replantearon las situaciones y se agregaron variantes (M13 y D13).
+**Estado: plan aprobado.** Las 38 situaciones están construidas y en revisión. **Cambio del 24-dic-2026:** una sola infracción por pregunta; se replantearon las situaciones y se agregaron variantes (M13 y D13).
 
 Fuente jurídica única: Reglamento de la Ley de Tránsito y Vialidad del Estado de Yucatán, última reforma D.O. 26-mayo-2025 (en adelante, RLTV).
 
@@ -62,7 +62,7 @@ El reglamento **acumula** puntos hasta 9. El juego muestra lo mismo como cuenta 
 
 **Respuestas válidas adicionales:** si el reglamento permite más de una conducta, la pregunta puede tener dos respuestas válidas. Ambas cuentan como acierto y no restan puntos. Ejemplo: en D04, esperar el verde es válido porque el art. 251 dice que la vuelta continua en rojo no es obligatoria.
 
-**Lugares emblemáticos:** cada escena recrea un sitio de Mérida. No se nombra ni se le hace un acercamiento: el jugador lo reconoce por sí mismo.
+**Lugares emblemáticos:** las escenas recrean sitios de Yucatán. No se nombra ni se le hace un acercamiento: el jugador lo reconoce por sí mismo.
 
 | Escena | Lugar |
 |---|---|
@@ -70,6 +70,20 @@ El reglamento **acumula** puntos hasta 9. El juego muestra lo mismo como cuenta 
 | Semáforo (F01) | Palacio Cantón |
 | Vuelta a la derecha en rojo (D04) | Gran Museo del Mundo Maya |
 | Vuelta con auto adelante (D13) | Casas Cámara |
+| F02, F11, M08, D03, D11 | Catedral de Mérida |
+| F07, M12 | Convento amarillo de Izamal |
+| F03, M03, D12 | Arco colonial del Centro de Mérida |
+| F09, F12, M05, M11 | Palacio Cantón |
+| F10, M10, D06 | Casas Cámara |
+| M04, D10 | Gran Museo del Mundo Maya |
+| M06, M09, D09 | Hacienda henequenera |
+| M07, D08 | Malecón y faro de Progreso |
+| D01 | Periférico, con paso elevado |
+| D05 | Lagunas rosas de Las Coloradas |
+| D07 | Pirámide de Chichén Itzá |
+| F04, F05, F06, F08, D02 | Calles y escuela genéricas |
+
+En D05 la carretera se dibuja acortada (10 m de escena equivalen a 50 m) y la pantalla lo avisa.
 
 Son versiones simplificadas, hechas a partir de descripciones publicadas y sin fotografías a la vista: colores y proporciones son aproximados y conviene revisarlos. El trazo de las calles, los carriles y las señales son del juego, no los del lugar real; el juego lo avisa en "Cómo se juega". El lugar nunca debe tapar lo necesario para decidir.
 
@@ -149,7 +163,7 @@ Se supera un nivel al terminar las 8 situaciones con al menos 1 punto. La califi
 |---|---|---|---|---|---|
 | D01 | G | Solo puedes ir a 65 km/h en el Periférico; elige carril | 236 II (−3) | ✓ C: derecho | A: izquierdo · B: central |
 | D02 | C | Transporte escolar detenido con luces de advertencia | 257 XIII (−1) | ✓ Esperar detrás | Adelantarlo despacio · Adelantarlo si no ves niños · Adelantarlo antes de que bajen |
-| D03 | C | Elige dónde estacionarte según la distancia a la intersección | 265 I (−1) | ✓ A: a 16 m | B: a 14 m · C: a 10 m · D: a 5 m |
+| D03 | C | Elige dónde estacionarte según la distancia a la intersección | 265 I (−1) | ✓ A: a 16 m | B: a 11 m · C: a 6 m · D: a 1 m |
 | D04 | C | Vuelta a la derecha con semáforo en rojo y letrero de vuelta continua, sin peatones | 308 I (−3) | ✓ Detenerte, observar a ambos lados y girar · ✓ Esperar el verde para dar vuelta (también válida, art. 251) | Girar sin detenerte, por ser vuelta continua · Girar detrás del auto que ya hizo su alto |
 | D05 | C | Avería en una carretera de un solo sentido: ¿dónde colocas los dispositivos? | 262 I (−1) | ✓ Tres, a 150, 100 y 50 m hacia atrás | Tres, a 50, 30 y 10 m · Uno, a 150 m · Dos, a 100 y 50 m |
 | D06 | C | Semáforo con rojo intermitente | 308 III (−1) | ✓ Alto, verificar y continuar | Solo reducir la velocidad · Seguir si no viene nadie · Detenerte después de la línea |
@@ -185,9 +199,9 @@ Se indicarán en "Cómo se juega" para no confundirlas con la ley:
 
 ## 10. Etapas
 
-1. **Prototipo:** motor, licencia, fundamento y las primeras situaciones (F01, M01, M02, M13, D04 y D13). **Aquí revisas el aspecto y el ritmo antes de continuar.**
-2. **Nivel Fácil completo** y los tres modos.
-3. **Niveles Medio y Difícil.**
+1. **Prototipo:** motor, licencia, fundamento y las primeras situaciones (F01, M01, M02, M13, D04 y D13). Hecho.
+2. **Nivel Fácil completo** y los tres modos. Hecho.
+3. **Niveles Medio y Difícil.** Hecho; **aquí revisas las 38 situaciones.**
 4. **Revisión jurídica, rendimiento en celular y publicación.** Publicar en GitHub Pages se te consultará aparte.
 
 ## 11. Criterios de aceptación

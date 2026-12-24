@@ -116,14 +116,14 @@ export function camellon(m: Materiales, x: number, z0: number, z1: number, ancho
   return g;
 }
 
-const raya = (ancho: number, largo: number, x: number, z: number, giro = 0) => {
+export const raya = (ancho: number, largo: number, x: number, z: number, giro = 0) => {
   const g = new PlaneGeometry(ancho, largo);
   g.rotateX(-Math.PI / 2);
   g.rotateY(giro);
   g.translate(x, 0.02, z);
   return g;
 };
-const unir = (gs: BufferGeometry[], mat: Material) => {
+export const unir = (gs: BufferGeometry[], mat: Material) => {
   const o = malla(mergeGeometries(gs), mat);
   o.receiveShadow = true;
   return o;
@@ -199,7 +199,7 @@ const hule = liso('#17181a', 0.9);
 const rin = liso('#b9bec4', 0.35, 0.8);
 
 /** Automóvil de 4.4 m con el frente hacia -z. */
-export function auto(color: string): Auto {
+export function auto(color: string, abierto = false): Auto {
   const g = new Group() as Auto;
   const pintura = liso(color, 0.28, 0.25);
   const planta = (a: number, frente: number, atras: number, nariz: number) => {
@@ -220,20 +220,22 @@ export function auto(color: string): Auto {
   g.add(malla(cuerpo, pintura, 0, 0.82, 0));
 
   // Cabina: tronco de pirámide de vidrio y techo del color del auto.
-  const cab = new BoxGeometry(1.6, 0.5, 2.5);
-  const p = cab.getAttribute('position');
-  for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) p.setXYZ(i, p.getX(i) * 0.78, p.getY(i), p.getZ(i) * 0.5 + 0.1);
-  cab.computeVertexNormals();
-  g.add(malla(cab, vidrio, 0, 1.17, 0.3));
-  const techo = new ExtrudeGeometry(planta(0.56, 0.58, 0.62, 0.85), { depth: 0.03, bevelSize: 0.06, bevelThickness: 0.03, bevelSegments: 2 });
-  techo.rotateX(Math.PI / 2);
-  g.add(malla(techo, pintura, 0, 1.46, 0.4));
-  // Postes que separan los cristales laterales.
-  for (const x of [-1, 1]) {
-    const poste = malla(new BoxGeometry(0.05, 0.56, 0.1), pintura, x * 0.72, 1.17, 0.42);
-    poste.rotation.z = x * 0.34;
-    g.add(poste, malla(new BoxGeometry(0.22, 0.12, 0.14), pintura, x * 1.0, 0.98, -0.72));
-  }
+  if (!abierto) {
+    const cab = new BoxGeometry(1.6, 0.5, 2.5);
+    const p = cab.getAttribute('position');
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) p.setXYZ(i, p.getX(i) * 0.78, p.getY(i), p.getZ(i) * 0.5 + 0.1);
+    cab.computeVertexNormals();
+    g.add(malla(cab, vidrio, 0, 1.17, 0.3));
+    const techo = new ExtrudeGeometry(planta(0.56, 0.58, 0.62, 0.85), { depth: 0.03, bevelSize: 0.06, bevelThickness: 0.03, bevelSegments: 2 });
+    techo.rotateX(Math.PI / 2);
+    g.add(malla(techo, pintura, 0, 1.46, 0.4));
+    // Postes que separan los cristales laterales.
+    for (const x of [-1, 1]) {
+      const poste = malla(new BoxGeometry(0.05, 0.56, 0.1), pintura, x * 0.72, 1.17, 0.42);
+      poste.rotation.z = x * 0.34;
+      g.add(poste, malla(new BoxGeometry(0.22, 0.12, 0.14), pintura, x * 1.0, 0.98, -0.72));
+    }
+  } else g.add(malla(new BoxGeometry(1.5, 0.06, 2.5), liso('#2b2422', 0.95), 0, 0.96, 0.35), malla(new BoxGeometry(1.5, 0.42, 0.06), vidrio, 0, 1.2, -0.95));
 
   const ruedas: Object3D[] = [];
   for (const x of [-0.84, 0.84]) for (const z of [-1.32, 1.36]) {
@@ -271,7 +273,7 @@ export function auto(color: string): Auto {
 
 export interface Persona extends Group { caminar(fase: number): void }
 
-export function persona(ropa: string, pantalon: string): Persona {
+export function persona(ropa: string, pantalon: string, tocado: 'palma' | 'gorra' | 'pelo' = 'palma'): Persona {
   const g = new Group() as Persona;
   const piel = liso('#a9704a');
   const parte = (r: number, l: number, m: Material, x: number, y: number) => {
@@ -285,8 +287,9 @@ export function persona(ropa: string, pantalon: string): Persona {
   const brazos = [parte(0.08, 0.48, piel, -0.33, 1.38), parte(0.08, 0.48, piel, 0.33, 1.38)];
   g.add(malla(new CapsuleGeometry(0.24, 0.4, 6, 14), liso(ropa), 0, 1.15, 0));
   g.add(malla(new SphereGeometry(0.19, 16, 12), piel, 0, 1.76, 0));
-  // Sombrero de palma.
-  g.add(malla(new CylinderGeometry(0.4, 0.42, 0.04, 20), liso('#ead9a8'), 0, 1.85, 0), malla(new CylinderGeometry(0.17, 0.2, 0.17, 16), liso('#ead9a8'), 0, 1.95, 0));
+  if (tocado === 'gorra') g.add(malla(new CylinderGeometry(0.21, 0.2, 0.14, 16), liso('#141b2c'), 0, 1.92, 0), malla(new BoxGeometry(0.3, 0.03, 0.2), liso('#141b2c'), 0, 1.87, -0.22));
+  else if (tocado === 'pelo') g.add(malla(new SphereGeometry(0.205, 14, 10, 0, Math.PI * 2, 0, 1.5), liso('#2a1c14'), 0, 1.79, 0.02));
+  else g.add(malla(new CylinderGeometry(0.4, 0.42, 0.04, 20), liso('#ead9a8'), 0, 1.85, 0), malla(new CylinderGeometry(0.17, 0.2, 0.17, 16), liso('#ead9a8'), 0, 1.95, 0));
   g.scale.setScalar(1.15); // algo mayor que lo real para leerse en pantalla pequeña
   sombra(g);
   g.caminar = (f) => {
@@ -300,7 +303,7 @@ export function persona(ropa: string, pantalon: string): Persona {
 // ───────── entorno ─────────
 
 export type ColorLuz = 'rojo' | 'ambar' | 'verde';
-export interface Semaforo extends Group { luz(c: ColorLuz): void }
+export interface Semaforo extends Group { luz(c: ColorLuz | null): void }
 
 /** Semáforo con ménsula: `x` poste, `brazo` posición del cabezal. */
 export function semaforo(x: number, z: number, brazo: number): Semaforo {

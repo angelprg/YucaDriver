@@ -2,7 +2,7 @@
 
 Juego educativo en 3D para celular vertical: decide en situaciones viales y conoce el fundamento en el Reglamento de la Ley de Tránsito y Vialidad del Estado de Yucatán. No oficial y sin valor de asesoría jurídica.
 
-**Estado:** prototipo (etapa 1) con seis situaciones: F01, M01, M02, M13, D04 y D13.
+**Estado:** 38 situaciones jugables (12 en Fácil, 13 en Medio y 13 en Difícil), en revisión.
 
 ```bash
 npm install

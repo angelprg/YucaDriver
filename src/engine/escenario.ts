@@ -1,6 +1,6 @@
 import {
   ACESFilmicToneMapping, Color, DirectionalLight, Fog, HemisphereLight, MathUtils, PCFShadowMap, PerspectiveCamera, Plane,
-  Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Group,
+  Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Group, type Mesh,
 } from 'three';
 import type { Auto, Persona } from './piezas';
 import { interpolar, Trayecto, type P } from './trayecto';
@@ -42,7 +42,11 @@ export interface Mundo {
   avisos: Aviso[];
   /** Regresa luces y objetos a su estado inicial. */
   inicio?(): void;
-  carriles?: { id: string; x: number; z: number; ancho: number; largo: number }[];
+  /** Zonas tocables. `letra` es el lugar de su etiqueta; por omisión, al inicio del carril. */
+  carriles?: { id: string; x: number; z: number; ancho: number; largo: number; letra?: P }[];
+  ambiente?: 'noche' | 'lluvia';
+  /** Movimiento continuo, como torretas o lluvia. Recibe segundos. */
+  animar?(t: number): void;
 }
 
 export const reducirMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -70,6 +74,7 @@ export class Escenario {
   private mundo: Mundo | null = null;
   private sacudida = 0;
   private sol: DirectionalLight;
+  private cielo = new HemisphereLight('#dcecff', '#8b8468', 1.5);
   velocidad = 1;
 
   constructor(private lienzo: HTMLCanvasElement, private capa: HTMLElement) {
@@ -80,7 +85,7 @@ export class Escenario {
     this.r.toneMappingExposure = 1.12;
     this.escena.background = new Color('#c9dcc0');
     this.escena.fog = new Fog('#c9dcc0', 170, 300);
-    this.escena.add(new HemisphereLight('#dcecff', '#8b8468', 1.5));
+    this.escena.add(this.cielo);
     const sol = (this.sol = new DirectionalLight('#fff0d2', 3.4));
     sol.castShadow = true;
     sol.shadow.mapSize.set(2048, 2048);
@@ -109,10 +114,26 @@ export class Escenario {
   set cabecera(px: number) { this.techoMeta = px; }
 
   cargar(m: Mundo) {
-    if (this.mundo) this.escena.remove(this.mundo.grupo);
+    if (this.mundo && this.mundo !== m) {
+      this.escena.remove(this.mundo.grupo);
+      // Libera la memoria gráfica; si la escena vuelve, se carga de nuevo.
+      this.mundo.grupo.traverse((o) => (o as Partial<Mesh>).geometry?.dispose());
+    }
     this.mundo = m;
     this.escena.add(m.grupo);
+    this.ambientar(m.ambiente);
     this.reposar();
+  }
+
+  private ambientar(a: Mundo['ambiente']) {
+    const [sol, cielo, tono, fondo] = a === 'noche' ? [0.95, 1.15, '#a9bdff', '#1b2638'] as const
+      : a === 'lluvia' ? [0.7, 1.35, '#dfe8f2', '#8d9aa3'] as const : [3.4, 1.5, '#fff0d2', '#c9dcc0'] as const;
+    this.sol.intensity = sol;
+    this.sol.color.set(tono);
+    this.cielo.intensity = cielo;
+    (this.escena.background as Color).set(fondo);
+    const niebla = this.escena.fog as Fog;
+    niebla.color.set(fondo);
   }
 
   /** Estado al terminar la introducción, que es cuando se hace la pregunta. */
@@ -270,6 +291,10 @@ export class Escenario {
     const dt = Math.min(0.05, (ms - this.previo) / 1000 || 0);
     this.previo = ms;
     this.cuadro?.(dt);
+    this.mundo?.animar?.(ms / 1000);
+    // La niebla depende de la distancia de la cámara. Con lluvia, el fondo de lo visible se pierde.
+    const lluvia = this.mundo?.ambiente === 'lluvia';
+    Object.assign(this.escena.fog as Fog, { near: this.vista.d + (lluvia ? -4 : 80), far: this.vista.d + (lluvia ? 34 : 210) });
     const k = reducirMovimiento() ? 1 : Math.min(1, dt * 7);
     this.margen += (this.margenMeta - this.margen) * k;
     this.techo += (this.techoMeta - this.techo) * k;

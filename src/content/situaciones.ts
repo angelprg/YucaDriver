@@ -1,7 +1,9 @@
+import { RESTO } from './resto';
 import type { Situacion } from './types';
 import { INFRACCIONES } from './infracciones';
 
 export const SITUACIONES: Situacion[] = [
+  ...RESTO,
   {
     id: 'F01',
     nivel: 'facil',

@@ -82,6 +82,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round
 .pista { color: var(--gris); font-size: 14px; margin-top: -6px; }
 .opciones { display: grid; gap: 7px; }
 .opciones.carriles { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+.opciones.carriles:not(.lugares) button { flex-direction: column; justify-content: center; gap: 4px; padding-inline: 4px; text-align: center; }
+.opciones.lugares { grid-template-columns: 1fr 1fr; }
 .opciones button { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 7px 12px; border-radius: 13px; background: #f0ecdf; text-align: left; line-height: 1.25; font-size: 15px; box-shadow: inset 0 0 0 1px var(--linea); }
 .opciones i { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--tinta); color: #fff; font-style: normal; font-weight: 800; }
 .opciones [aria-checked=true] { background: #ffe67a; box-shadow: inset 0 0 0 3px var(--tinta); }
