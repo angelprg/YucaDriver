@@ -1,6 +1,6 @@
 # Modo Patrulla: definición
 
-**Estado: pendiente de aprobación.** No hay código de este modo todavía.
+**Estado: plan aprobado; prototipo construido y en revisión.** Tiene 5 tramos y 13 infracciones. Los turnos Medio y Difícil no existen todavía.
 
 ## 1. La idea
 
@@ -23,11 +23,12 @@ La patrulla recorre la calle sola. El jugador observa el tráfico, toca el auto 
 | Celular y cinturón | Burbuja sobre el auto; también aparece en autos estacionados y apagados, donde no es falta |
 | Turnos | Fácil, Medio y Difícil, por complejidad de la regla y cantidad de tráfico |
 | Acceso | Desde la portada, abierto; los turnos se desbloquean uno a uno |
-| Primera entrega | Prototipo de 4 tramos y 12 infracciones |
+| Velocidad | Tramos de radar: la patrulla va justo al límite y cada auto que va en su sentido lleva su velocidad. En Medio y Difícil no habrá burbuja: se deduce porque te rebasa |
+| Primera entrega | Prototipo de 5 tramos y 13 infracciones |
 
 Los puntos de este modo **son reglas del juego**. Los del art. 454 miden a conductores, no a agentes.
 
-## 3. Reglas de detalle (propuestas, por aprobar)
+## 3. Reglas de detalle (aprobadas)
 
 1. **Una falta por auto**, igual que una infracción por pregunta en el modo Conductor. En Fácil y Medio nunca hay dos faltas a la vez; en Difícil puede haber dos cercanas.
 2. **Cuándo cuenta:** desde que la falta empieza hasta que el auto sale de vista. Tocarlo antes de que la cometa es señalar a un inocente.
@@ -50,9 +51,9 @@ Los puntos de este modo **son reglas del juego**. Los del art. 454 miden a condu
 
 ## 4. Infracciones por turno
 
-Son 53 situaciones observables tomadas del modo Conductor.
+Son 54 situaciones observables: 53 del modo Conductor con etiqueta C, más el exceso de velocidad.
 
-**Fácil (15):** luz roja (308 I) · no ceder a un peatón (241) · celular (197 I) · cinturón (204 I) · señal de alto (242 I) · no parar ante escolares (176 III) · guarnición amarilla o roja (265 VII) · arrojar una botella (205 VI) · abrir la puerta ante un ciclista (216) · invadir la ciclovía (234 Bis) · girar sin avisar (249) · mal estacionado (261 I) · cajón exclusivo (270) · no ceder a una ambulancia (287) · vuelta continua desde otro carril (251 I)
+**Fácil (16):** exceso de velocidad en tramo de radar (236 III) · luz roja (308 I) · no ceder a un peatón (241) · celular (197 I) · cinturón (204 I) · señal de alto (242 I) · no parar ante escolares (176 III) · guarnición amarilla o roja (265 VII) · arrojar una botella (205 VI) · abrir la puerta ante un ciclista (216) · invadir la ciclovía (234 Bis) · girar sin avisar (249) · mal estacionado (261 I) · cajón exclusivo (270) · no ceder a una ambulancia (287) · vuelta continua desde otro carril (251 I)
 
 **Medio (20):** salir de la glorieta desde el carril izquierdo y dar vuelta a la izquierda desde el derecho (231) · no ceder a quien llega por la derecha (242 III) · bloquear la intersección (219) · desobedecer al agente (306 I) · rebasar con raya continua (324 I) · pasar a menos de metro y medio de un ciclista (218 II) · vuelta a la izquierda sin ceder (243) · no parar ante el tren (223) · bastón blanco (191) · incorporarse sin ceder (196 III) · llanta desinflada (215) · cruzar varios carriles de golpe (226) · circular del lado contrario en vía de cuatro carriles (229) · cruzar el camellón (232) · carril exclusivo de vuelta (253) · ceda el paso (312 II) · salir de cochera sin ceder (244) · reversa sin ceder (246) · auxiliar escolar (174)
 
@@ -60,7 +61,7 @@ Son 53 situaciones observables tomadas del modo Conductor.
 
 **Quedan fuera:**
 - Lo que no se ve desde otro vehículo: alcohol, medicamentos, sueño, licencia, permiso de aprendizaje o pendiente en neutral.
-- Lo que tiene conflicto legal (G o A), incluido el **exceso de velocidad**.
+- Lo que tiene conflicto legal (G o A). El **exceso de velocidad** es la excepción: el reglamento se contradice sobre su gravedad, no sobre si es infracción, y aquí toda detección vale lo mismo. Ir demasiado lento no se evalúa.
 - Lo que no se atribuye a un auto en la calle, como apartar lugar con cubetas.
 
 ## 5. Prototipo
@@ -70,16 +71,20 @@ Son 53 situaciones observables tomadas del modo Conductor.
 | Cruce con semáforo | 308 I · 241 · 219 | Quien frena justo en la línea; quien cede el paso |
 | Calle comercial | 197 I · 204 I · 265 VII | Estacionados y apagados con burbuja; estacionados donde sí se puede |
 | Calle con ciclovía | 234 Bis · 216 · 218 II | Quien rebasa al ciclista con espacio; quien espera para abrir |
-| Glorieta y calle de salida | 231 · 232 · 242 I | Quien sale por el carril correcto; quien hace alto total |
+| Avenida con radar | 236 III | Quien va justo a 60, delante o por el otro carril |
+| Glorieta y calle lateral | 231 · 232 · 242 I | Quien sale por el carril correcto; quien hace alto total |
 
 - Cada paso por un tramo muestra entre 0 y 2 faltas al azar, para que no se memorice.
+- La patrulla circula por el carril derecho (art. 225); los demás la rebasan por la izquierda.
+- En el radar, el infractor va a 83, 85 u 87 km/h donde el máximo es 60. No hay autos de frente, porque no se pueden comparar.
+- La puerta que estorba y el auto en la ciclovía están en el mismo tramo, pero en momentos distintos.
 - Un solo turno, con marcador, burbujas, pausa, repetición y récord.
 
-**El prototipo se aprueba si:** en un celular real se distinguen las 12 faltas, tocar un auto en movimiento es cómodo y dan ganas de jugar otra vez.
+**El prototipo se aprueba si:** en un celular real se distinguen las 13 faltas, tocar un auto en movimiento es cómodo y dan ganas de jugar otra vez.
 
 ## 6. Etapas
 
-1. Prototipo de 4 tramos. **Aquí decides si sigue, y se ajustan los valores 5 y 15.**
+1. Prototipo de 5 tramos. **Aquí decides si sigue, y se ajustan los valores 5 y 15.**
 2. Turno Fácil completo.
 3. Turnos Medio y Difícil, con noche y lluvia, hasta unos 12 tramos.
 

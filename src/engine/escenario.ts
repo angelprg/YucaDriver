@@ -55,7 +55,37 @@ const mezclar = (a: Vista, b: Vista, u: number): Vista => ({
   x: MathUtils.lerp(a.x, b.x, u), z: MathUtils.lerp(a.z, b.z, u), d: MathUtils.lerp(a.d, b.d, u),
 });
 
-interface PistaLista { ruta: Trayecto; ts: number[]; ss: number[]; pista: Pista }
+export interface PistaLista { ruta: Trayecto; ts: number[]; ss: number[]; pista: Pista }
+
+export function alistar(pista: Pista): PistaLista {
+  const ruta = pista.ruta instanceof Trayecto ? pista.ruta : new Trayecto(pista.ruta);
+  return {
+    ruta, pista,
+    ts: pista.claves.map(([t]) => t),
+    ss: pista.claves.map(([, l]) => (typeof l === 'number' ? l : ruta.cerca(l))),
+  };
+}
+
+const [P0, P1, P2] = [new Vector3(), new Vector3(), new Vector3()];
+/** Pone a un actor donde le toca en el segundo `t` de su pista. */
+export function poner(o: Auto | Persona, { ruta, ts, ss, pista }: PistaLista, t: number, dt: number) {
+  const s = interpolar(ts, ss, t);
+  const antes = interpolar(ts, ss, t - 0.08);
+  ruta.en(s, P0);
+  ruta.en(Math.min(s + 0.4, ruta.largo), P1);
+  if (P1.distanceTo(P0) < 0.1) P1.copy(P0).multiplyScalar(2).sub(ruta.en(ruta.largo - 0.4, P2));
+  o.position.set(P0.x, 0, P0.z);
+  o.rotation.set(0, Math.atan2(P0.x - P1.x, P0.z - P1.z), 0);
+  const v = (s - antes) / 0.08;
+  if ('frenar' in o) {
+    const v0 = (antes - interpolar(ts, ss, t - 0.16)) / 0.08;
+    o.frenar(v < 0.15 || v < v0 - 0.12);
+    o.rodar(v * dt);
+    o.direccional(pista.direccional ?? null, (performance.now() / 380) % 2 < 1);
+  } else {
+    o.caminar(v > 0.1 ? s * 3.4 : 0);
+  }
+}
 
 export class Escenario {
   readonly escena = new Scene();
@@ -69,7 +99,8 @@ export class Escenario {
   private cortar: (() => void) | null = null;
   private previo = 0;
   private alTocar: ((p: Vector3) => void) | null = null;
-  private etiquetas: { el: HTMLElement; pos: () => Vector3; lado?: Lado }[] = [];
+  private etiquetas: { el: HTMLElement; pos: () => Vector3 | null; lado?: Lado; libre?: boolean }[] = [];
+  private alTocarPantalla: ((x: number, y: number) => void) | null = null;
   private cuadro: ((dt: number) => void) | null = null;
   private mundo: Mundo | null = null;
   private sacudida = 0;
@@ -154,37 +185,11 @@ export class Escenario {
   }
 
   private preparar(c: Clip): Record<string, PistaLista> {
-    return Object.fromEntries(Object.entries(c.pistas).map(([id, pista]) => {
-      const ruta = pista.ruta instanceof Trayecto ? pista.ruta : new Trayecto(pista.ruta);
-      return [id, {
-        ruta, pista,
-        ts: pista.claves.map(([t]) => t),
-        ss: pista.claves.map(([, l]) => (typeof l === 'number' ? l : ruta.cerca(l))),
-      }];
-    }));
+    return Object.fromEntries(Object.entries(c.pistas).map(([id, p]) => [id, alistar(p)]));
   }
 
   private colocar(pistas: Record<string, PistaLista>, t: number, dt: number) {
-    const [p, q] = [new Vector3(), new Vector3()];
-    for (const [id, { ruta, ts, ss, pista }] of Object.entries(pistas)) {
-      const o = this.mundo!.actores[id];
-      const s = interpolar(ts, ss, t);
-      const antes = interpolar(ts, ss, t - 0.08);
-      ruta.en(s, p);
-      ruta.en(Math.min(s + 0.4, ruta.largo), q);
-      if (q.distanceTo(p) < 0.1) q.copy(p).add(p.clone().sub(ruta.en(ruta.largo - 0.4)));
-      o.position.set(p.x, 0, p.z);
-      o.rotation.set(0, Math.atan2(p.x - q.x, p.z - q.z), 0);
-      const v = (s - antes) / 0.08;
-      if ('frenar' in o) {
-        const v0 = (antes - interpolar(ts, ss, t - 0.16)) / 0.08;
-        o.frenar(v < 0.15 || v < v0 - 0.12);
-        o.rodar(v * dt);
-        o.direccional(pista.direccional ?? null, (performance.now() / 380) % 2 < 1);
-      } else {
-        o.caminar(v > 0.1 ? s * 3.4 : 0);
-      }
-    }
+    for (const [id, lista] of Object.entries(pistas)) poner(this.mundo!.actores[id], lista, t, dt);
   }
 
   private vistaEn(cs: [number, Vista][], t: number): Vista {
@@ -266,8 +271,9 @@ export class Escenario {
     };
   }
 
-  etiquetar(el: HTMLElement, pos: () => Vector3, lado?: Lado): () => void {
-    const e = { el, pos, lado };
+  /** `libre`: la etiqueta puede salir de la pantalla con lo que señala. Se oculta si `pos` da null. */
+  etiquetar(el: HTMLElement, pos: () => Vector3 | null, lado?: Lado, libre = false): () => void {
+    const e = { el, pos, lado, libre };
     this.capa.append(el);
     this.etiquetas.push(e);
     return () => {
@@ -278,7 +284,29 @@ export class Escenario {
 
   tocarSuelo(f: ((p: Vector3) => void) | null) { this.alTocar = f; }
 
+  /** Toques en píxeles de la escena. */
+  tocarPantalla(f: ((x: number, y: number) => void) | null) { this.alTocarPantalla = f; }
+
+  /** Lugar de un punto del mundo en la pantalla, en píxeles. */
+  enPantalla(p: Vector3): { x: number; y: number } {
+    const { clientWidth: w, clientHeight: h } = this.lienzo.parentElement!;
+    const q = p.clone().project(this.camara);
+    return { x: ((q.x + 1) / 2) * w, y: ((1 - q.y) / 2) * h };
+  }
+  get tamano() { return { w: this.lienzo.parentElement!.clientWidth, h: this.lienzo.parentElement!.clientHeight }; }
+
+  /** Entrega el control de cada cuadro: `f` avanza la escena y devuelve lo que ve la cámara. */
+  conducir(f: (dt: number) => Vista) {
+    this.detener();
+    this.cuadro = (dt) => { this.vista = f(dt); };
+  }
+
   private tocar(e: PointerEvent) {
+    if (this.alTocarPantalla) {
+      const c = this.lienzo.getBoundingClientRect();
+      this.alTocarPantalla(e.clientX - c.left, e.clientY - c.top);
+      return;
+    }
     if (!this.alTocar) return;
     const b = this.lienzo.getBoundingClientRect();
     const rayo = new Raycaster();
@@ -311,11 +339,15 @@ export class Escenario {
     this.sol.position.set(x - 24, 42, z + 17);
     c.updateMatrixWorld();
     const p = new Vector3();
-    for (const { el, pos, lado } of this.etiquetas) {
-      p.copy(pos()).project(c);
+    for (const { el, pos, lado, libre } of this.etiquetas) {
+      const en = pos();
+      el.style.visibility = en ? '' : 'hidden';
+      if (!en) continue;
+      p.copy(en).project(c);
       const medio = el.offsetWidth / 2 + 8;
       const corre = lado ? (lado === 'izq' ? -1 : 1) * (medio - 4) : 0;
-      const px = MathUtils.clamp(((p.x + 1) / 2) * w + corre, medio, w - medio);
+      const px0 = ((p.x + 1) / 2) * w + corre;
+      const px = libre ? px0 : MathUtils.clamp(px0, medio, w - medio);
       el.style.transform = `translate(${px}px, ${((1 - p.y) / 2) * h}px) translate(-50%, -50%)`;
     }
     this.r.render(this.escena, c);

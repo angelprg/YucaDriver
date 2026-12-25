@@ -69,9 +69,9 @@ export function suelo(m: Materiales): Mesh {
 }
 
 /** Manzana en la esquina (sx, sz): banqueta con guarnición y jardín interior. */
-export function esquina(m: Materiales, sx: number, sz: number, hx: number, hz: number, radio: number, glorieta = 0): Group {
+export function esquina(m: Materiales, sx: number, sz: number, hx: number, hz: number, radio: number, glorieta = 0, finX = 80, finZ = 80): Group {
   const contorno = (d: number): P[] => {
-    const [x0, z0, L] = [hx + d, hz + d, 80];
+    const [x0, z0] = [hx + d, hz + d];
     const pts: P[] = [];
     if (!glorieta) {
       const r = Math.max(0.6, radio - d * 0.4);
@@ -94,7 +94,7 @@ export function esquina(m: Materiales, sx: number, sz: number, hx: number, hz: n
       for (let i = 1; i < 12; i++) pts.push(punto(aX - q + ((aZ + q - (aX - q)) * i) / 12));
       bezier(punto(aZ + q), punto(aZ), [R * Math.cos(aZ) + 4, z0]);
     }
-    pts.push([L, z0], [L, L], [x0, L]);
+    pts.push([finX, z0], [finX, finZ], [x0, finZ]);
     return pts.map(([x, z]) => [x * sx, z * sz]);
   };
   const g = new Group();

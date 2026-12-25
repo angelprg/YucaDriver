@@ -8,6 +8,7 @@ import { Trayecto } from '../engine/trayecto';
 import { cargar, guardar } from '../game/guardado';
 import * as R from '../game/reglas';
 import { mundo } from '../scenes';
+import { ModoPatrulla } from './patrulla';
 import * as S from './sonido';
 
 const NOMBRE_NIVEL: Record<Nivel, [string, string]> = {
@@ -22,32 +23,33 @@ const NOMBRE_CRITERIO: Record<Criterio, [string, string]> = {
 };
 const GRAVEDAD = { leve: 'Leve', grave: 'Grave', 'muy-grave': 'Muy grave' };
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const pts = (n: number) => `${n} ${n === 1 ? 'punto' : 'puntos'}`;
+export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+export const pts = (n: number) => `${n} ${n === 1 ? 'punto' : 'puntos'}`;
 /** Respuesta correcta que se muestra como ejemplo. */
 const principal = (s: Situacion) => s.opciones.find((x) => !x.infraccion && !x.tambienValida)!;
 const infraccionDe = (o: Opcion): Infraccion | null => (o.infraccion ? INFRACCIONES[o.infraccion] : null);
 
-const cita = (c: Cita) =>
+export const cita = (c: Cita) =>
   `<blockquote><p>“${esc(c.texto)}”</p><footer>${esc(c.ref)}, página ${c.pagina} del PDF</footer></blockquote>`;
 
 export class Juego {
-  private e: Escenario;
-  private g = cargar();
+  readonly e: Escenario;
+  readonly g = cargar();
+  private patrulla = new ModoPatrulla(this);
   private licencia = R.licenciaNueva();
   private nivel: Nivel = 'facil';
   private cola: Situacion[] = [];
   private indice = 0;
   private historial: { s: Situacion; o: Opcion }[] = [];
   private limpiar: (() => void)[] = [];
-  constructor(lienzo: HTMLCanvasElement, capa: HTMLElement, private ui: HTMLElement) {
+  constructor(lienzo: HTMLCanvasElement, capa: HTMLElement, readonly ui: HTMLElement) {
     this.e = new Escenario(lienzo, capa);
     S.sonido.activo = this.g.sonido;
   }
 
   // ───────── utilidades de pantalla ─────────
 
-  private pantalla(clase: string, html: string, enfocar = 'h1, h2'): HTMLElement {
+  pantalla(clase: string, html: string, enfocar = 'h1, h2'): HTMLElement {
     this.limpiar.splice(0).forEach((f) => f());
     this.ui.className = clase;
     this.ui.innerHTML = html;
@@ -64,7 +66,7 @@ export class Juego {
     return this.ui;
   }
 
-  private al(sel: string, f: (b: HTMLElement) => void) {
+  al(sel: string, f: (b: HTMLElement) => void) {
     this.ui.querySelectorAll<HTMLElement>(sel).forEach((b) =>
       b.addEventListener('click', () => {
         S.toque();
@@ -95,12 +97,12 @@ export class Juego {
       <h1 class="cartel">YucaDriver</h1>
       <section class="panel">
         <p class="lema">Decide al volante. Conoce el reglamento.</p>
-        <fieldset><legend>Criterio legal</legend>
+        <fieldset><legend>Criterio legal del modo Conductor</legend>
           ${(Object.keys(NOMBRE_CRITERIO) as Criterio[]).map((c) => `
             <label class="criterio"><input type="radio" name="criterio" value="${c}" ${c === this.g.criterio ? 'checked' : ''}>
             <span><b>${NOMBRE_CRITERIO[c][0]}</b>${NOMBRE_CRITERIO[c][1]}</span></label>`).join('')}
         </fieldset>
-        <button class="principal" data-jugar>Jugar</button>
+        <div class="modos"><button class="principal" data-jugar>Conductor</button><button class="principal azul" data-patrulla>Patrulla</button></div>
         <div class="par"><button class="texto" data-ayuda>Cómo se juega</button>
         <button class="texto" data-sonido aria-pressed="${this.g.sonido}">Sonido: ${this.g.sonido ? 'sí' : 'no'}</button></div>
       </section>`);
@@ -110,6 +112,7 @@ export class Juego {
         guardar(this.g);
       }));
     this.al('[data-jugar]', () => this.niveles());
+    this.al('[data-patrulla]', () => this.patrulla.presentar());
     this.al('[data-ayuda]', () => this.ayuda());
     this.al('[data-sonido]', (b) => {
       S.sonido.activo = this.g.sonido = !this.g.sonido;
@@ -127,6 +130,8 @@ export class Juego {
       <p>El reglamento acumula puntos y suspende la licencia al llegar a 9 (arts. 453 y 454). Aquí ves los que te quedan.</p>
       <h2>Reglas propias del juego</h2>
       <p>No vienen del reglamento: que cada nivel represente un año y reinicie tus puntos, la dificultad, el desbloqueo de niveles y los tres criterios legales.</p>
+      <h2>Modo Patrulla</h2>
+      <p>La patrulla avanza sola. Toca el auto que infringe y elige la infracción. Los agentes solo pueden detener a quien infringe de manera flagrante (art. 409), por eso solo cuenta lo que se ve en la calle. Los puntos de este modo son del juego.</p>
       <h2>Los lugares</h2>
       <p>Recrean sitios de Yucatán de forma simplificada. El trazo de las calles, los carriles y las señales son del juego, no los del lugar real.</p>
       <h2>Aviso</h2>

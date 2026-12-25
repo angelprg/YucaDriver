@@ -5,10 +5,11 @@ export interface Guardado {
   criterio: Criterio;
   sonido: boolean;
   muyGravePrevia: boolean;
+  recordPatrulla: number;
 }
 
 const CLAVE = 'yucadriver:v1';
-const INICIAL: Guardado = { abiertos: ['facil'], criterio: 'estricto', sonido: true, muyGravePrevia: false };
+const INICIAL: Guardado = { abiertos: ['facil'], criterio: 'estricto', sonido: true, muyGravePrevia: false, recordPatrulla: 0 };
 
 export function cargar(): Guardado {
   try {
