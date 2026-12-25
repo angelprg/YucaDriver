@@ -1,6 +1,6 @@
 # YucaDriver: definición del proyecto
 
-**Estado: plan aprobado.** Las 38 situaciones están construidas y en revisión. **Cambio del 24-dic-2026:** una sola infracción por pregunta; se replantearon las situaciones y se agregaron variantes (M13 y D13).
+**Estado: plan aprobado.** Las 88 situaciones están construidas; las 50 agregadas después (F13 a F29, M14 a M30 y D14 a D29) están en revisión y cada una evalúa un artículo distinto. **Cambio del 24-dic-2026:** una sola infracción por pregunta; se replantearon las situaciones y se agregaron variantes (M13 y D13).
 
 Fuente jurídica única: Reglamento de la Ley de Tránsito y Vialidad del Estado de Yucatán, última reforma D.O. 26-mayo-2025 (en adelante, RLTV).
 
@@ -18,7 +18,7 @@ Juego web en 3D con cámara aérea inclinada, en español y para celular vertica
 | Criterio legal | Se elige al inicio entre tres modos (sección 5) |
 | Dificultad | Por complejidad de la regla, no por gravedad |
 | Recuperación | Cada nivel representa un año; al empezarlo vuelves a 9 puntos |
-| Contenido | 38 situaciones: 12 en Fácil, 13 en Medio y 13 en Difícil; cada partida usa 8 |
+| Contenido | 88 situaciones: 29 en Fácil, 30 en Medio y 29 en Difícil; cada partida usa 8 |
 | Una infracción por pregunta | Cada pregunta evalúa una sola regla. Todas sus opciones incorrectas cometen esa misma infracción y la escena no mezcla temas |
 | Descuento | Según la gravedad de esa infracción |
 | Art. 195 | Solo se aplica cuando la imprudencia es el tema de la situación |
@@ -82,6 +82,16 @@ El reglamento **acumula** puntos hasta 9. El juego muestra lo mismo como cuenta 
 | D05 | Lagunas rosas de Las Coloradas |
 | D07 | Pirámide de Chichén Itzá |
 | F04, F05, F06, F08, D02 | Calles y escuela genéricas |
+| F14, F23, M14, M29, D14, D22, D28 | Catedral de Mérida |
+| F20, M19, M30, D20 | Convento amarillo de Izamal |
+| F16, M15, M21, D21, D24 | Casas Cámara |
+| F18, F29, M20, D17, D27 | Palacio Cantón |
+| F27, M26, D29 | Gran Museo del Mundo Maya |
+| F21, M17, M28, D16, D23 | Hacienda henequenera |
+| F19, F26, M27, D18 | Pirámide de Chichén Itzá |
+| F24, M16, D25 | Arco colonial del Centro de Mérida |
+| F25 | Malecón y faro de Progreso |
+| F13, F15, F17, F22, F28, M18, M22 a M25, D15, D19, D26 | Calles, comercios y escuela genéricos |
 
 En D05 la carretera se dibuja acortada (10 m de escena equivalen a 50 m) y la pantalla lo avisa.
 
@@ -95,11 +105,11 @@ Cada situación lleva una etiqueta: **C** (clara), **G** (solo hay discrepancia 
 
 | Modo | Incluye | Situaciones | Qué ve el jugador |
 |---|---|---|---|
-| **Estricto** | C | 31 | Solo reglas sin conflicto detectado |
-| **Criterio fijo** | C + G | 35 | Si difiere la gravedad, manda el Anexo I, con aviso |
-| **Completo** | C + G + A | 38 | Además, los textos ambiguos, con la lectura usada y la alternativa |
+| **Estricto** | C | 79 | Solo reglas sin conflicto detectado |
+| **Criterio fijo** | C + G | 85 | Si difiere la gravedad, manda el Anexo I, con aviso |
+| **Completo** | C + G + A | 88 | Además, los textos ambiguos, con la lectura usada y la alternativa |
 
-- Para que la diferencia se note, cada partida incluye **todas** las situaciones G o A que el modo permita en ese nivel; el resto se sortea.
+- Para que la diferencia se note, cada partida reserva hasta la mitad de sus lugares (4 de 8) a situaciones G o A del nivel que el modo permita; el resto se sortea entre las claras.
 - El desbloqueo de niveles se comparte entre modos, para que puedas compararlos sin repetir el avance.
 - El modo aparece en la pantalla de resultados.
 
@@ -138,6 +148,23 @@ Se supera un nivel al terminar las 8 situaciones con al menos 1 punto. La califi
 | F10 | C | Ambulancia con sirena y torreta detrás de ti | 287 (−3) | ✓ Reducir, orillarte a la derecha fuera de la intersección y ceder | Mantener carril y velocidad · Acelerar para ir delante de ella · Detenerte dentro de la intersección |
 | F11 | C | Elige carril (3) para dar vuelta continua a la derecha, con luz verde | 251 I (−1) | ✓ C: derecho | A: izquierdo · B: central |
 | F12 | G | Chocaste y hay una persona lesionada | 399 II (S) | ✓ Permanecer, avisar y facilitar asistencia | Huir · Irte y reportarlo mañana · Dejar tus datos y no volver |
+| F13 | C | Vas a llevar en tu auto a una niña de 3 años. ¿Cómo viaja? | 48 (−3) | ✓ En una silla porta-infante, en el asiento de atrás | En brazos de un familiar, en el asiento de atrás · Atrás, con el cinturón de seguridad de adulto · En la silla porta-infante, en el asiento de adelante |
+| F14 | C | Un agente te pide tu licencia de conducir. | 120 (−1) | ✓ Presentarla y entregársela | Decirle que la dejé en casa · Mostrarla de lejos, sin entregársela · No darla, porque no cometí ninguna falta |
+| F15 | C | Terminaste tu refresco y te queda la botella de vidrio. ¿Qué haces con ella? | 205 VI (−3) | ✓ Guardarla en el auto y tirarla en un bote de basura | Lanzarla al camellón, donde no estorba · Arrojarla por la ventana si no viene nadie · Aventarla junto a la banqueta, sin que se rompa |
+| F16 | C | Ya te estacionaste y vas a bajar. Un ciclista se acerca por el lado de tu puerta. | 216 (−1) | ✓ Esperar a que pase y después abrir | Abrir ya, para que él me vea y frene · Abrir la puerta a la mitad y esperar así · Abrir y dejarla así mientras junto mis cosas |
+| F17 | C | Llegas a cargar gasolina. ¿Qué haces con el motor? | 217 I (−1) | ✓ Apagarlo antes de que empiecen a cargar | Dejarlo encendido para no apagar el clima · Dejarlo encendido, porque será rápido · Apagarlo cuando ya estén cargando |
+| F18 | C | Hay mucho tráfico y la ciclovía de tu derecha está vacía. | 234 Bis (−1) | ✓ Seguir en mi carril y esperar | Avanzar por la ciclovía mientras esté vacía · Usarla solo unos metros, hasta la esquina · Meter la mitad del auto para ir adelantando |
+| F19 | C | En una zona con radar, un agente te hace la señal de detenerte. | 240 (−1) | ✓ Detenerme donde me indica | Seguir, porque creo que iba a buena velocidad · Bajar la velocidad y pasar junto a él · Seguir y detenerme unas calles adelante |
+| F20 | C | Vas a dar vuelta a la derecha en la siguiente calle y un auto viene detrás. ¿Cómo avisas? | 249 (−1) | ✓ Con la direccional derecha, antes de llegar a la calle | Con la direccional, justo al empezar a girar · Solo frenando, porque la luz de freno ya avisa · No aviso, porque la calle es tranquila |
+| F21 | C | Hay espacio libre en ambos lados de la calle. ¿Cómo dejas tu auto? | 261 I (−1) | ✓ En el sentido de la circulación y pegado a la acera | En el lado contrario, mirando hacia los autos que vienen · A medio metro de la acera, para bajar con comodidad · Atravesado, con el frente hacia la acera |
+| F22 | C | El único cajón libre es para personas con discapacidad. No tienes la placa ni el tarjetón. | 270 (−3) | ✓ Buscar otro lugar, aunque quede más lejos | Usarlo solo cinco minutos · Usarlo con las intermitentes encendidas · Usarlo, porque está vacío y nadie lo necesita |
+| F23 | C | Llevas varias cajas en tu auto. ¿Cómo las acomodas? | 277 (−1) | ✓ Repartidas abajo, sin tapar ninguna ventana | Apiladas atrás, hasta el techo · Junto a mí, hasta cubrir la ventana derecha · Una encima del tablero |
+| F24 | C | Es de noche y uno de los dos faros de tu auto no enciende. | 29 (−1) | ✓ Dejar el auto y arreglar el faro antes de circular | Conducir despacio con un solo faro · Conducir con la luz alta del otro faro · Conducir pegado a otro auto, para usar su luz |
+| F25 | C | Bebiste y tu medición rebasa el máximo permitido. Quieres volver a casa. | 328, primer párrafo (S) | ✓ Pedir un taxi y dejar mi auto | Conducir despacio y con cuidado · Tomar un café y conducir · Conducir, porque vivo muy cerca |
+| F26 | C | Llevas horas manejando en carretera y se te cierran los ojos. | 194 (−1) | ✓ Detenerme en un parador y descansar | Abrir la ventana, subir la música y seguir · Seguir más despacio · Seguir, porque falta poco para llegar |
+| F27 | C | Tu semáforo cambió a verde, pero un adulto mayor todavía cruza. | 190 (−1) | ✓ Esperar hasta que termine de cruzar | Avanzar en cuanto deje libre mi carril · Avanzar despacio, detrás de él · Avanzar, porque ya tengo luz verde |
+| F28 | C | Vas a salir y quieres encontrar libre el lugar frente a tu casa. | 162 V (−1) | ✓ Dejarlo libre: la calle es de todos | Poner unas cubetas · Poner un par de sillas · Poner conos, porque se ven oficiales |
+| F29 | C | Golpeaste un auto estacionado y su dueño no está. No hay heridos. | 400 I (−3) | ✓ Quedarme ahí e informar a la Secretaría | Dejar una nota con mi teléfono e irme · Irme, porque el golpe es pequeño · Irme y reportarlo mañana |
 
 ### Medio: preferencias y carriles
 
@@ -156,6 +183,23 @@ Se supera un nivel al terminar las 8 situaciones con al menos 1 punto. La califi
 | M11 | G | ¿A qué velocidad circulas en avenida con camellón, sin señal de velocidad? | 236 III (−3 o S) | ✓ 55 km/h | 70 km/h (−3) · 75 km/h (−3) · 85 km/h (S) |
 | M12 | A | Vuelta a la izquierda, de calle de un sentido (3 carriles) a otra de un sentido | 250 II b (−1) | ✓ A: izquierdo | B: central · C: derecho |
 | M13 | C | Glorieta de 2 carriles; seguirás de frente | 231 I y III (sin falta posible) | ✓ A: izquierdo · ✓ B: derecho | Ninguna: el reglamento permite ambos carriles |
+| M14 | C | Una persona en la banqueta levanta su bastón blanco hacia arriba. No hay paso pintado. | 191 (−1) | ✓ Detenerme y dejarla cruzar | Pasar, porque aquí no hay paso peatonal · Pasar, porque todavía no baja a la calle · Bajar la velocidad y pasar con cuidado |
+| M15 | C | Estás estacionado junto a la acera y quieres incorporarte. Un auto se acerca por ese carril. | 196 III (−1) | ✓ Esperar a que pase y salir poco a poco | Salir rápido, antes de que llegue · Encender la direccional y salir · Asomar el frente para que me deje entrar |
+| M16 | C | Una llanta se quedó sin aire. El taller está a cinco calles. | 215 (−3) | ✓ Orillarme y cambiarla antes de seguir | Ir despacio hasta el taller · Avanzar pegado a la orilla · Avanzar con las intermitentes encendidas |
+| M17 | C | Vas por una vía de acceso controlado y ves tu destino a un lado. La salida está más adelante. | 220 (−1) | ✓ Seguir hasta la salida señalizada | Salir por la brecha que hicieron otros autos · Cruzar el pasto si no viene nadie · Salir por el pasto muy despacio |
+| M18 | C | En una zona escolar, un auxiliar con chaleco te indica alto. No ves a nadie cruzando. | 174 (−1) | ✓ Detenerme hasta que me dé el paso | Seguir, porque no es agente de tránsito · Seguir, porque nadie está cruzando · Bajar la velocidad y pasar |
+| M19 | C | Vas por el carril izquierdo y necesitas llegar al derecho. ¿Cómo cambias? | 226 (−1) | ✓ De carril en carril, con direccional y verificando | Cruzando los dos carriles de una vez, con direccional · De carril en carril, pero sin direccional · Con direccional, sin revisar: ellos me dan espacio |
+| M20 | C | En esta calle hay dos carriles por sentido. Los tuyos van lentos y los contrarios están vacíos. | 229 (−1) | ✓ Seguir en los carriles de mi lado | Adelantar por los carriles contrarios · Usar el lado contrario solo hasta la esquina · Avanzar sobre la línea central |
+| M21 | C | Quieres regresar y solo te separa un camellón bajo. El retorno está más adelante. | 232 (−1) | ✓ Seguir hasta el retorno | Subir despacio y cruzar el camellón · Cruzar si no viene nadie · Subirme al camellón y esperar ahí |
+| M22 | C | Te acercas a la salida de los bomberos. No se oye ninguna sirena y vas dentro del límite. | 238 VI (−1) | ✓ Bajar la velocidad al pasar | Mantener mi velocidad, porque voy dentro del límite · Reducir solo si oigo una sirena · Acelerar para pasar pronto |
+| M23 | C | Sales de tu cochera y una persona camina por la banqueta. | 244 (−1) | ✓ Esperar a que pase y después salir | Salir antes de que llegue · Avanzar despacio para que se detenga · Avanzar y quedarme sobre la banqueta |
+| M24 | C | Sales en reversa de un cajón y un auto viene de frente por la calle. | 246, primer párrafo (−1) | ✓ Esperar a que pase y después salir | Salir rápido, antes de que llegue · Salir despacio para que me vea y frene · Sacar la mitad del auto y esperar ahí |
+| M25 | C | Un auto va detrás de ti y ves de repente la tienda que buscabas. | 248 (−1) | ✓ Seguir y buscar dónde detenerme poco a poco | Frenar de golpe, antes de pasarme · Encender las intermitentes y frenar de golpe · Frenar fuerte un momento para leer el letrero |
+| M26 | C | Vas a seguir de frente. ¿Qué carril tomas? | 253 (−1) | ✓ B: central | A: izquierdo · C: derecho |
+| M27 | C | En una carretera de dos carriles, un auto ya te está adelantando por la izquierda. | 255 VI (−1) | ✓ Mantenerme a la derecha, sin acelerar | Acelerar para que no me pase · Acelerar solo un poco · Acercarme al centro para que desista |
+| M28 | C | En esta calle hay ciclovía. ¿En qué lugar puedes estacionarte? | 267 Bis (−1) | ✓ B: dentro de las marcas blancas | A: a la mitad de las marcas · C: donde no hay marcas · D: sobre la ciclovía |
+| M29 | C | Vas a cruzar la calle y seguir de frente. ¿Qué luces usas para avisar? | 276 (−1) | ✓ Ninguna: solo sigo de frente | Las intermitentes, para avisar que sigo · La direccional izquierda, por precaución · Las intermitentes, solo al cruzar |
+| M30 | C | Llegas a una señal de ceda el paso y un auto viene por la avenida. | 312 II (−1) | ✓ Reducir y detenerme si hace falta, para que pase | Entrar, porque la señal no dice alto · Entrar rápido, antes de que llegue · Entrar despacio para que él frene |
 
 ### Difícil: excepciones y distancias
 
@@ -174,8 +218,24 @@ Se supera un nivel al terminar las 8 situaciones con al menos 1 punto. La califi
 | D11 | C | Tu calle termina en una intersección "T" sin señales y viene un auto por la transversal | 247 IV (−1) | ✓ Cederle el paso | Entrar porque llegaste antes · Entrar porque giras a la derecha · Avanzar para que frene |
 | D12 | C | Un obstáculo bloquea tu carril en calle de dos sentidos y viene un auto de frente | 227 (−1) | ✓ Esperar, cederle el paso y luego rodear | Rodear primero · Rodear al mismo tiempo que él pasa · Avanzar para que él se detenga |
 | D13 | C | Hay letrero de vuelta continua a la derecha y quieres girar en rojo, pero el auto de adelante va de frente | 251, párrafo posterior a la fracción IV (−1) | ✓ Esperar detrás de él hasta el verde | Rodearlo y girar, por ser vuelta continua · Rodearlo solo si no viene nadie · Esperar unos segundos y rodearlo |
+| D14 | C | Tienes permiso para aprender a conducir, tu instructor te acompaña y son las 18:30. | 121, segundo párrafo (−3) | ✓ Dejar que maneje mi instructor | Practicar en una calle tranquila · Practicar con las luces encendidas · Conducir solo el tramo de vuelta a casa |
+| D15 | C | Vas a entrar a un estacionamiento y debes atravesar la ciclovía. Viene un ciclista. | 193 Quater VI (−1) | ✓ Esperar a que pase y después entrar | Entrar, porque ya puse la direccional · Entrar rápido, antes de que llegue · Avanzar y detenerme sobre la ciclovía |
+| D16 | C | Vas por el carril de la salida, pero quieres seguir de frente. Te separa una isleta pintada en el piso. | 222, primer párrafo (−1) | ✓ Tomar la salida y regresar por otra calle | Cruzar sobre las rayas, porque no hay borde · Cruzarla si no viene nadie · Cruzar solo la punta, donde es angosta |
+| D17 | G | Esta calle tiene tres carriles y dos sentidos. Vas de frente, sin adelantar a nadie. ¿Qué carril tomas? | 228 (−1) | ✓ C: derecho | A: izquierdo · B: central |
+| D18 | C | Bajas una pendiente larga en carretera. ¿Cómo controlas la velocidad? | 239 (−1) | ✓ Con el motor, en una velocidad baja | En neutral, para gastar menos gasolina · Con el embrague oprimido y frenando · En neutral, frenando de vez en cuando |
+| D19 | C | Quieres dar vuelta en U, pero estás junto a una curva que no deja ver quién viene. | 252, segundo párrafo (−1) | ✓ Seguir hasta un lugar con buena visibilidad | Dar la vuelta rápido · Dar la vuelta con las intermitentes encendidas · Dar la vuelta en dos partes, asomándome antes |
+| D20 | G | Vas detrás de un auto lento y faltan 10 metros para el cruce. | 256 II (−3) | ✓ Esperar y adelantarlo después del cruce | Adelantarlo antes de llegar al cruce · Adelantarlo, porque la raya es discontinua · Adelantarlo si no viene nadie de frente |
+| D21 | C | Tu auto se detuvo por una falla en una calle de la ciudad. ¿Dónde colocas la señal de advertencia? | 263 (−1) | ✓ A: a 30 metros | B: a 20 metros · C: a 10 metros · D: a 3 metros |
+| D22 | C | Las calles son de doble sentido y el norte está arriba. ¿En qué lugar puedes estacionarte? | 267 (−1) | ✓ D: costado sur (también válida: C: costado oriente) | A: costado norte · B: costado poniente |
+| D23 | C | Es de día y tu camioneta lleva tablones que salen un metro por atrás. ¿Qué les colocas? | 281 (−1) | ✓ Un indicador a rayas y dos banderolas rojas | Solo una banderola roja · Solo el indicador a rayas · Nada, porque es de día y se ven bien |
+| D24 | C | Tienes luz verde, pero una señal de obra desvía a todos a la derecha. | 298 II (−1) | ✓ Seguir el desvío a la derecha | Seguir de frente, porque tengo luz verde · Seguir de frente si no veo trabajadores · Seguir de frente despacio |
+| D25 | C | En una obra, el trabajador está frente a ti con la bandera extendida hacia un lado. | 322 I (−1) | ✓ Hacer alto y esperar su señal | Pasar despacio, porque solo pide precaución · Pasar, porque me está dando el paso · Pasar si no hay máquinas en el camino |
+| D26 | C | Tomaste un medicamento recetado y te sientes mareado y con mucho sueño. | 332, primer párrafo (S) | ✓ No conducir y pedir que otra persona maneje | Conducir, porque me lo recetó un médico · Conducir despacio y con las ventanas abiertas · Tomar un café y conducir |
+| D27 | C | Tuviste un choque sin heridos. El agente ya tomó nota y dispone que retires tu auto. | 401, primer párrafo (−1) | ✓ Moverlo fuera de la calle | Dejarlo ahí hasta que llegue mi seguro · Dejarlo hasta ponerme de acuerdo con el otro conductor · Dejarlo y encender las intermitentes |
+| D28 | C | Tu licencia está suspendida y tienes que ir a trabajar. | 453, primer párrafo (−3) | ✓ Ir en autobús | Conducir solo de la casa al trabajo · Conducir el auto de un familiar · Conducir temprano, cuando no hay tráfico |
+| D29 | C | Una ambulancia con la sirena encendida abre camino entre el tráfico. Vas con prisa. | 286 (−3) | ✓ Dejar que se aleje y seguir a mi paso | Seguirla de cerca para avanzar más rápido · Seguirla dejando un auto de distancia · Seguirla con las intermitentes encendidas |
 
-**Balance:** Fácil 10 C y 2 G; Medio 11 C, 1 G y 1 A; Difícil 10 C, 1 G y 2 A. Siempre hay al menos 8 situaciones por partida.
+**Balance:** Fácil 27 C y 2 G; Medio 28 C, 1 G y 1 A; Difícil 24 C, 3 G y 2 A. Siempre hay al menos 8 situaciones por partida.
 
 ## 8. Reglas del juego que no vienen del reglamento
 
@@ -201,12 +261,12 @@ Se indicarán en "Cómo se juega" para no confundirlas con la ley:
 
 1. **Prototipo:** motor, licencia, fundamento y las primeras situaciones (F01, M01, M02, M13, D04 y D13). Hecho.
 2. **Nivel Fácil completo** y los tres modos. Hecho.
-3. **Niveles Medio y Difícil.** Hecho; **aquí revisas las 38 situaciones.**
+3. **Niveles Medio y Difícil.** Hecho; **aquí revisas las 88 situaciones.**
 4. **Revisión jurídica, rendimiento en celular y publicación.** Publicar en GitHub Pages se te consultará aparte.
 
 ## 11. Criterios de aceptación
 
-- Las 38 situaciones se juegan completas y tienen una respuesta principal; las alternativas válidas están marcadas y fundamentadas.
+- Las 88 situaciones se juegan completas y tienen una respuesta principal; las alternativas válidas están marcadas y fundamentadas.
 - Cada opción incorrecta tiene artículo, gravedad y puntos, y todas las de una pregunta comparten artículo. Una prueba automática lo verifica.
 - Una prueba automática confirma que cada cita textual existe en el reglamento.
 - Otra prueba confirma descuentos, suspensión, etiquetas por modo y desbloqueo.

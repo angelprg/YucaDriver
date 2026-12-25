@@ -25,7 +25,7 @@ export function barajar<T>(lista: readonly T[], azar: () => number = Math.random
   return r;
 }
 
-/** Incluye siempre las situaciones G/A que permita el criterio y completa con C al azar. */
+/** Las situaciones G/A que permita el criterio ocupan hasta la mitad de la partida; el resto son C al azar. */
 export function elegirSituaciones(
   banco: Situacion[],
   nivel: Nivel,
@@ -33,7 +33,7 @@ export function elegirSituaciones(
   azar: () => number = Math.random,
 ): Situacion[] {
   const aptas = banco.filter((s) => s.nivel === nivel && permitida(criterio, s.etiqueta));
-  const especiales = aptas.filter((s) => s.etiqueta !== 'C');
+  const especiales = barajar(aptas.filter((s) => s.etiqueta !== 'C'), azar).slice(0, SITUACIONES_POR_PARTIDA / 2);
   const claras = barajar(aptas.filter((s) => s.etiqueta === 'C'), azar);
   return barajar([...especiales, ...claras].slice(0, SITUACIONES_POR_PARTIDA), azar);
 }

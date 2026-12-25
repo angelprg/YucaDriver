@@ -4,7 +4,7 @@ import {
 } from 'three';
 import { caja, cilindro } from './emblemas';
 import { azar, liso } from './materiales';
-import { auto, malla, persona, sombra, type Auto, type Persona } from './piezas';
+import { destellos, auto, malla, persona, sombra, type Auto, type Persona } from './piezas';
 import { dibujo } from './yucatan';
 
 // ───────── vehículos ─────────
@@ -12,7 +12,7 @@ import { dibujo } from './yucatan';
 interface Caja { largo: number; ancho: number; alto: number; color: string; techo?: string }
 
 /** Vehículo de caja (autobús, ambulancia, camión) con el frente hacia -z. */
-function vehiculo({ largo, ancho, alto, color, techo = color }: Caja): Auto {
+export function vehiculo({ largo, ancho, alto, color, techo = color }: Caja): Auto {
   const g = new Group() as Auto;
   const [pintura, vidrio] = [liso(color, 0.4, 0.1), liso('#151a20', 0.12, 0.5)];
   const [L, A] = [largo / 2, ancho / 2];
@@ -32,10 +32,13 @@ function vehiculo({ largo, ancho, alto, color, techo = color }: Caja): Auto {
     }
   }
   sombra(g);
+  const brillo = destellos(A, L);
+  g.add(...brillo.o);
   g.frenar = (si) => { freno.emissiveIntensity = si ? 2.6 : 0.25; };
   g.direccional = (lado, on) => {
-    izq.emissiveIntensity = lado === 'izq' && on ? 3 : 0;
-    der.emissiveIntensity = lado === 'der' && on ? 3 : 0;
+    brillo.ver(lado, on);
+    izq.emissiveIntensity = on && lado && lado !== 'der' ? 3 : 0;
+    der.emissiveIntensity = on && lado && lado !== 'izq' ? 3 : 0;
   };
   g.rodar = () => {};
   return g;
@@ -216,7 +219,7 @@ export function haz(largo: number, ancho: number, fuerza: number): Mesh {
 
 // ───────── señales y objetos ─────────
 
-function letras(texto: string, fondo: string, tinta: string, w = 512, h = 256): CanvasTexture {
+export function letras(texto: string, fondo: string, tinta: string, w = 512, h = 256): CanvasTexture {
   return dibujo(w, h, (c) => {
     c.fillStyle = fondo;
     c.fillRect(0, 0, w, h);
@@ -233,7 +236,7 @@ function letras(texto: string, fondo: string, tinta: string, w = 512, h = 256): 
 }
 
 /** Placa inclinada hacia la cámara, sobre un poste. */
-function enPoste(x: number, z: number, alto: number, placa: Object3D): Group {
+export function enPoste(x: number, z: number, alto: number, placa: Object3D): Group {
   const g = new Group();
   placa.position.set(0, alto, 0.12);
   placa.rotation.x = -0.6;

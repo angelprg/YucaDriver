@@ -17,6 +17,8 @@ Texto analizado: Reglamento de la Ley de Tránsito y Vialidad del Estado de Yuca
 | 5 | A | **Vueltas en intersección (art. 250).** La fracción I, "a la izquierda", manda tomar el extremo derecho; la II, "a la derecha", describe vueltas a la izquierda. Los encabezados parecen intercambiados | Prevalece la maniobra descrita en la fracción II, inciso b | M12 |
 | 6 | A | **Unidades de alcohol.** Los arts. 328, 330 y 331 hablan de "0.080 miligramos por 100 mililitros". La escala habitual es 0.080 **gramos** por 100 ml: la cifra literal es mil veces menor | Se usa la cifra y la unidad literales, con aviso | D09 |
 | 7 | A | **Imprudencia (art. 195).** Considera grave cometer cualquier infracción por descuido o de forma imprudente. Literalmente, casi toda leve sería también grave | Solo se aplica cuando la imprudencia es el tema | D10 |
+| 25 | G | **Adelantar cerca de un cruce (art. 256).** El catálogo tiene dos filas parecidas: la fracción I como leve y la II (a 15 metros de una intersección) como grave | Grave, según el catálogo | D20 |
+| 26 | G | **Vía de tres carriles y doble sentido (art. 228).** Reserva el carril izquierdo al servicio público sin aclarar en qué sentido circula | Un particular que no adelanta usa el derecho; el izquierdo se dibuja con sentido contrario | D17 |
 
 ## 2. Infracciones sin sanción específica en el catálogo
 
@@ -29,6 +31,17 @@ Son leves por el art. 445, pero no tienen fila propia ni multa definida. El jueg
 | No esperar el verde detrás de un vehículo que va de frente | 251, párrafo posterior a la fracción IV | D13 |
 | No respetar el rojo intermitente; tampoco hay filas para ámbar ni flechas | 308 II a VIII | D06 |
 | Posición para dar vuelta según el inciso b | 250 II b | M12 |
+| No ceder a quien levanta un bastón blanco | 191 | M14 |
+| No esperar a que una persona adulta mayor termine de cruzar | 190 | F27 |
+| No atender al auxiliar escolar | 174 | M18 |
+| Cruzar o detenerse sobre un camellón | 232 | M21 |
+| Usar un carril que no permite seguir de frente | 253 | M26 |
+| Estacionarse fuera de las marcas o sobre la ciclovía | 267 Bis | M28 |
+| Costado para estacionarse según la orientación | 267 | D22 |
+| No ceder al ciclista al atravesar la ciclovía | 193 Quater | D15 |
+| Distancia de la señal de advertencia en zona urbana | 263 | D21 |
+| Carga que sobresale sin indicador ni banderolas | 281 | D23 |
+| No atender señales de desvío en obras | 298 II | D24 |
 
 ## 3. Otras discrepancias, sin situación en esta versión
 
@@ -37,7 +50,7 @@ Son leves por el art. 445, pero no tienen fila propia ni multa definida. El jueg
 | 8 | G | Usar documentos o placas en otro vehículo (art. 73): grave en el catálogo, ausente del art. 446 |
 | 9 | G | No portar el holograma de seguro vigente (art. 104, primer párrafo): grave en el catálogo, ausente del art. 446 |
 | 10 | G | Escuelas de manejo (art. 388): el art. 446 cita los párrafos primero y segundo; el catálogo, el primero y el tercero |
-| 11 | G | Frenar bruscamente (art. 248): aparece con amonestación (grupo 1-A) y con multa de 6 a 8 UMA (grupo 2-B) |
+| 11 | G | Frenar bruscamente (art. 248): aparece con amonestación (grupo 1-A) y con multa de 6 a 8 UMA (grupo 2-B). En ambos casos es leve. Afecta a M25 |
 | 12 | G | Penúltimo párrafo del art. 236: tiene una fila de 16 a 18 UMA y otra de 19 a 25 |
 | 13 | G | Carril central del Periférico (236 II a): figura "23 a 25" UMA dentro de un grupo de 19 a 25 |
 | 14 | G | Alcohol de 0.060 a 0.079: la fila del catálogo dice artículo "33"; por su contenido corresponde al 331. Afecta también a D09 |
@@ -51,6 +64,9 @@ Son leves por el art. 445, pero no tienen fila propia ni multa definida. El jueg
 | 22 | G | Numeración desfasada: el catálogo cita el 196 VIII para bajar pasajeros y el 196 IX para la preferencia entre vehículos; en el texto vigente son las fracciones IX y X |
 | 23 | G | Fila de "no dejar espacio en caravana" (218 II): la fracción vigente trata de los 1.5 m al adelantar vehículos menores, y tiene además su propia fila |
 | 24 | A | Revocación de licencia (456 I): procede por sentencia que imponga "la suspensión", no la revocación |
+| 27 | G | Circular por la ciclovía (art. 234 Bis): su multa aparece en la fila del 197 XXI. F18 usa la gravedad leve |
+| 28 | G | Conducir con la licencia suspendida: el art. 453 se sanciona como grave, mientras que el 456 la prevé como causa de revocación. D28 usa el catálogo |
+| 29 | A | Unidades del art. 328: mismo problema del conflicto 6. F25 no menciona cifras |
 
 ## 4. Resultados que sorprenden, pero no son contradicciones
 

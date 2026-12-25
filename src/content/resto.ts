@@ -1,35 +1,6 @@
+import { ficha } from './ficha';
 import { INFRACCIONES } from './infracciones';
-import type { Cita, Etiqueta, Nivel, Situacion } from './types';
-
-type Op = [id: string, texto: string, infraccion: string | null, explicacion: string];
-interface Ficha {
-  tipo?: Situacion['tipo'];
-  titulo: string;
-  pregunta: string;
-  opciones: Op[];
-  /** Por omisión, las citas de la infracción que evalúa la pregunta. */
-  fundamento?: Cita[];
-  aviso?: string;
-}
-
-const NIVEL: Record<string, Nivel> = { F: 'facil', M: 'medio', D: 'dificil' };
-
-/** La escena se llama igual que la situación. */
-function ficha(id: string, etiqueta: Etiqueta, f: Ficha): Situacion {
-  const falta = f.opciones.find((o) => o[2])![2]!;
-  return {
-    id,
-    nivel: NIVEL[id[0]],
-    etiqueta,
-    tipo: f.tipo ?? 'decision',
-    titulo: f.titulo,
-    pregunta: f.pregunta,
-    escena: id,
-    opciones: f.opciones.map(([i, texto, infraccion, explicacion]) => ({ id: i, texto, infraccion, explicacion })),
-    fundamento: f.fundamento ?? INFRACCIONES[falta].citas,
-    ...(f.aviso ? { aviso: f.aviso } : {}),
-  };
-}
+import type { Situacion } from './types';
 
 const AVISO_30 =
   'Criterio aplicado: el art. 446 incluye este exceso entre las graves, pero el art. 236, el 447 y el catálogo de multas lo tratan como muy grave cuando pasa de 30%. Aquí manda el catálogo.';

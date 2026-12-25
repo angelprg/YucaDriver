@@ -57,7 +57,7 @@ export function entornoGlorieta(g: Group, hx: number) {
 }
 
 /** Cruce de una avenida con camellón (norte-sur) y una calle de doble sentido. */
-export function cruce(carriles: number, semilla: number, emblema: (hx: number, hz: number) => Group, vueltaContinua = false) {
+export function cruce(carriles: number, semilla: number, emblema: (hx: number, hz: number) => Group, vueltaContinua = false, esquinaLibre = vueltaContinua) {
   const m = materiales();
   const g = new Group();
   const hx = 0.75 + 3.5 * carriles;
@@ -80,6 +80,6 @@ export function cruce(carriles: number, semilla: number, emblema: (hx: number, h
     g.add(Z.continua(m, s * (hx + 38), 0, 60, 0.16, m.amarillo));
   }
   if (vueltaContinua) g.add(Z.senalVueltaContinua(hx + 3, alto));
-  entornoCruce(g, hx, hz, semilla, emblema(hx, hz), vueltaContinua);
+  entornoCruce(g, hx, hz, semilla, emblema(hx, hz), esquinaLibre);
   return { g, m, hx, hz, pasoZ, alto };
 }

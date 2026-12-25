@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, BufferGeometry, CanvasTexture, CapsuleGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute,
+  BoxGeometry, BufferGeometry, CanvasTexture, CapsuleGeometry, CircleGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute,
   Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, Shape, ShapeGeometry, SphereGeometry, SRGBColorSpace,
   Vector3, type Material,
 } from 'three';
@@ -188,9 +188,11 @@ export function flecha(t: Trayecto, desde: number, hasta: number, color: string)
 
 // ───────── vehículos y personas ─────────
 
+/** Direccionales; 'ambas' son las intermitentes. */
+export type Luces = 'izq' | 'der' | 'ambas';
 export interface Auto extends Group {
   frenar(si: boolean): void;
-  direccional(lado: 'izq' | 'der' | null, encendida: boolean): void;
+  direccional(lado: Luces | null, encendida: boolean): void;
   rodar(metros: number): void;
 }
 
@@ -199,6 +201,22 @@ const hule = liso('#17181a', 0.9);
 const rin = liso('#b9bec4', 0.35, 0.8);
 
 /** Automóvil de 4.4 m con el frente hacia -z. */
+const ambar = [0.95, 0.4].map((opacity) => new MeshBasicMaterial({ color: '#ffab1a', transparent: true, opacity, depthWrite: false, toneMapped: false }));
+/** Resplandor de las direccionales, para que se distingan desde la cámara. */
+export function destellos(x: number, z: number) {
+  const lados = [-1, 1].map((s) => {
+    const g = new Group();
+    for (const p of [-z, z]) ambar.forEach((m, i) => {
+      const o = new Mesh(new CircleGeometry(i ? 0.62 : 0.3, 20).rotateX(-Math.PI / 2), m);
+      o.position.set(s * x, 1 + i * 0.01, p);
+      g.add(o);
+    });
+    g.visible = false;
+    return g;
+  });
+  return { o: lados, ver(lado: Luces | null, on: boolean) { lados.forEach((g, i) => { g.visible = on && !!lado && lado !== (i ? 'izq' : 'der'); }); } };
+}
+
 export function auto(color: string, abierto = false): Auto {
   const g = new Group() as Auto;
   const pintura = liso(color, 0.28, 0.25);
@@ -262,10 +280,13 @@ export function auto(color: string, abierto = false): Auto {
     );
   }
   sombra(g);
+  const brillo = destellos(0.92, 2);
+  g.add(...brillo.o);
   g.frenar = (si) => { freno.emissiveIntensity = si ? 2.6 : 0.25; };
   g.direccional = (lado, on) => {
-    izq.emissiveIntensity = lado === 'izq' && on ? 3 : 0;
-    der.emissiveIntensity = lado === 'der' && on ? 3 : 0;
+    brillo.ver(lado, on);
+    izq.emissiveIntensity = on && lado && lado !== 'der' ? 3 : 0;
+    der.emissiveIntensity = on && lado && lado !== 'izq' ? 3 : 0;
   };
   g.rodar = (d) => ruedas.forEach((r) => { r.rotation.x -= d / 0.33; });
   return g;

@@ -31,10 +31,13 @@ describe('selección por criterio', () => {
   const banco = etiquetas.map((etiqueta, i) => ({ id: `${i}`, nivel: 'dificil', etiqueta }) as Situacion);
   const cuenta = (c: 'estricto' | 'fijo' | 'completo') =>
     R.elegirSituaciones(banco, 'dificil', c).map((s) => s.etiqueta).sort().join('');
-  it('respeta el modo e incluye todas las especiales', () => {
+  it('respeta el modo e incluye las especiales, hasta la mitad de la partida', () => {
     expect(cuenta('estricto')).toBe('CCCCCCCC');
     expect(cuenta('fijo')).toBe('CCCCCCCG');
     expect(cuenta('completo')).toBe('AACCCCCG');
+    const muchas = banco.map((s, i) => ({ ...s, etiqueta: i < 6 ? 'G' : 'C' }) as Situacion);
+    const extra = muchas.concat(banco.slice(0, 6).map((s) => ({ ...s, id: `x${s.id}` })));
+    expect(R.elegirSituaciones(extra, 'dificil', 'completo').filter((s) => s.etiqueta === 'G')).toHaveLength(4);
   });
   it('encadena los niveles', () => {
     expect(R.siguienteNivel('facil')).toBe('medio');

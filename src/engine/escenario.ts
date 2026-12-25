@@ -2,7 +2,7 @@ import {
   ACESFilmicToneMapping, Color, DirectionalLight, Fog, HemisphereLight, MathUtils, PCFShadowMap, PerspectiveCamera, Plane,
   Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Group, type Mesh,
 } from 'three';
-import type { Auto, Persona } from './piezas';
+import type { Auto, Luces, Persona } from './piezas';
 import { interpolar, Trayecto, type P } from './trayecto';
 
 /** Clave de movimiento: segundo y lugar (un punto de la ruta o metros recorridos). */
@@ -11,7 +11,7 @@ export type Clave = [t: number, lugar: P | number];
 export interface Pista {
   ruta: P[] | Trayecto;
   claves: Clave[];
-  direccional?: 'izq' | 'der';
+  direccional?: Luces;
 }
 export interface Vista { x: number; z: number; d: number }
 /** Zona que debe quedar completa en pantalla, de z0 (lejos) a z1 (cerca). La distancia se calcula. */

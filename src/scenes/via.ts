@@ -26,6 +26,8 @@ export interface Via {
   alto?: number | null;
   campo?: boolean;
   unSentido?: boolean;
+  /** Área pavimentada al oriente, de z0 a z1, para cajones o paradores. */
+  bahia?: { z0: number; z1: number; fondo: number };
   /** Raya central de la transversal. */
   transversal?: 'doble' | 'un-sentido';
 }
@@ -33,7 +35,7 @@ export interface Via {
 const rect = (x0: number, x1: number, z0: number, z1: number) => Z.poligono([[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
 
 export function via(o: Via = {}): Group {
-  const { hx = 4, hz = 4, cruce, centro = 'discontinua', carriles = [], camellon, paso, alto = null, campo, unSentido, transversal = 'doble' } = o;
+  const { hx = 4, hz = 4, cruce, centro = 'discontinua', carriles = [], camellon, paso, alto = null, campo, unSentido, transversal = 'doble', bahia } = o;
   const m = materiales();
   const g = new Group();
   g.add(Z.suelo(m));
@@ -45,7 +47,11 @@ export function via(o: Via = {}): Group {
   };
   if (!cruce) {
     orilla(-88, -hx, -88, 88, [0, 1, 0, 0]);
-    orilla(hx, 88, -88, 88, [1, 0, 0, 0]);
+    if (bahia) {
+      orilla(hx, 88, -88, bahia.z0, [1, 0, 0, 1]);
+      orilla(hx + bahia.fondo, 88, bahia.z0, bahia.z1, [1, 0, 0, 0]);
+      orilla(hx, 88, bahia.z1, 88, [1, 0, 1, 0]);
+    } else orilla(hx, 88, -88, 88, [1, 0, 0, 0]);
   } else if (campo) {
     for (const sz of [-1, 1]) for (const sx of [-1, 1]) {
       const [xa, xb] = sx < 0 ? [-88, -hx] : [hx, 88];
@@ -142,7 +148,7 @@ export const alEste = (z = 2): P[] => [[-70, z], [-30, z], [0, z], [30, z], [70,
 export const alSur = (x: number): P[] => [[x, -80], [x, -40], [x, 0], [x, 40], [x, 80]];
 
 type Claves = Pista['claves'];
-export const pista = (ruta: P[], claves: Claves, direccional?: 'izq' | 'der'): Pista => ({ ruta, claves, direccional });
+export const pista = (ruta: P[], claves: Claves, direccional?: Pista['direccional']): Pista => ({ ruta, claves, direccional });
 /** Vehículo o persona que no se mueve. */
 export const quieto = (ruta: P[], en: P): Pista => ({ ruta, claves: [[0, en], [20, en]] });
 

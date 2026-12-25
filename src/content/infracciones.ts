@@ -1,6 +1,8 @@
+import { MAS_INFRACCIONES } from './mas-infracciones';
 import type { Infraccion } from './types';
 
 export const INFRACCIONES: Record<string, Infraccion> = {
+  ...MAS_INFRACCIONES,
   '308-I': {
     articulo: 'Art. 308, fracción I',
     conducta: 'No respetar la luz roja del semáforo',
