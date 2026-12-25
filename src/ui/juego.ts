@@ -42,8 +42,22 @@ export class Juego {
   private indice = 0;
   private historial: { s: Situacion; o: Opcion }[] = [];
   private limpiar: (() => void)[] = [];
+  private presionado = false;
+  private mostrada = 0;
+  /** Milisegundos en que una pantalla nueva ignora toques, para que un doble toque no elija por accidente. */
+  private espera = 0;
+
   constructor(lienzo: HTMLCanvasElement, capa: HTMLElement, readonly ui: HTMLElement) {
     this.e = new Escenario(lienzo, capa);
+    // Un clic solo vale si el dedo bajó en esta misma pantalla. Si no, el toque que abre
+    // un panel presionaría también el botón que aparece debajo. El teclado llega con detail 0.
+    ui.addEventListener('pointerdown', () => { this.presionado = performance.now() - this.mostrada > this.espera; }, true);
+    ui.addEventListener('click', (ev) => {
+      if (ev.detail && !this.presionado) {
+        ev.stopPropagation();
+        ev.preventDefault();
+      }
+    }, true);
     S.sonido.activo = this.g.sonido;
   }
 
@@ -52,6 +66,9 @@ export class Juego {
   pantalla(clase: string, html: string, enfocar = 'h1, h2'): HTMLElement {
     this.limpiar.splice(0).forEach((f) => f());
     this.ui.className = clase;
+    this.presionado = false;
+    this.mostrada = performance.now();
+    this.espera = clase === 'patrulla' ? 400 : 0;
     this.ui.innerHTML = html;
     const panel = this.ui.querySelector<HTMLElement>('.panel');
     const escena = clase.startsWith('escena');
