@@ -1,6 +1,6 @@
 # Modo Patrulla: definición
 
-**Estado: plan aprobado; prototipo construido y en revisión.** Tiene 5 tramos y 13 infracciones. Los turnos Medio y Difícil no existen todavía.
+**Estado: construido.** Tiene tres turnos, 19 calles y 54 infracciones.
 
 ## 1. La idea
 
@@ -23,8 +23,7 @@ La patrulla recorre la calle sola. El jugador observa el tráfico, toca el auto 
 | Celular y cinturón | Burbuja sobre el auto; también aparece en autos estacionados y apagados, donde no es falta |
 | Turnos | Fácil, Medio y Difícil, por complejidad de la regla y cantidad de tráfico |
 | Acceso | Desde la portada, abierto; los turnos se desbloquean uno a uno |
-| Velocidad | Tramos de radar: la patrulla va justo al límite y cada auto que va en su sentido lleva su velocidad. En Medio y Difícil no habrá burbuja: se deduce porque te rebasa |
-| Primera entrega | Prototipo de 5 tramos y 13 infracciones |
+| Velocidad | Tramos de radar: la patrulla va justo al límite y cada auto que va en su sentido lleva su velocidad. Solo en Fácil (ver sección 5) |
 
 Los puntos de este modo **son reglas del juego**. Los del art. 454 miden a conductores, no a agentes.
 
@@ -64,33 +63,46 @@ Son 54 situaciones observables: 53 del modo Conductor con etiqueta C, más el ex
 - Lo que tiene conflicto legal (G o A). El **exceso de velocidad** es la excepción: el reglamento se contradice sobre su gravedad, no sobre si es infracción, y aquí toda detección vale lo mismo. Ir demasiado lento no se evalúa.
 - Lo que no se atribuye a un auto en la calle, como apartar lugar con cubetas.
 
-## 5. Prototipo
+## 5. Calles
 
-| Tramo | Infracciones posibles | Inocentes que confunden |
-|---|---|---|
-| Cruce con semáforo | 308 I · 241 · 219 | Quien frena justo en la línea; quien cede el paso |
-| Calle comercial | 197 I · 204 I · 265 VII | Estacionados y apagados con burbuja; estacionados donde sí se puede |
-| Calle con ciclovía | 234 Bis · 216 · 218 II | Quien rebasa al ciclista con espacio; quien espera para abrir |
-| Avenida con radar | 236 III | Quien va justo a 60, delante o por el otro carril |
-| Glorieta y calle lateral | 231 · 232 · 242 I | Quien sale por el carril correcto; quien hace alto total |
+Cada turno usa solo las calles que muestran algo que se estrena en él. Dentro de ellas pueden aparecer también reglas de turnos anteriores, nunca de los siguientes.
 
-- Cada paso por un tramo muestra entre 0 y 2 faltas al azar, para que no se memorice.
-- La patrulla circula por el carril derecho (art. 225); los demás la rebasan por la izquierda.
-- En el radar, el infractor va a 83, 85 u 87 km/h donde el máximo es 60. No hay autos de frente, porque no se pueden comparar.
-- La puerta que estorba y el auto en la ciclovía están en el mismo tramo, pero en momentos distintos.
-- Un solo turno, con marcador, burbujas, pausa, repetición y récord.
+| Calle | Fácil | Medio | Difícil |
+|---|---|---|---|
+| Cruce con semáforo | 308 I · 241 | 219 · 306 I · 243 | 308 III · 190 |
+| Calle comercial | 197 I · 204 I · 265 VII | | |
+| Calle con ciclovía | 216 · 234 Bis | 218 II | |
+| Glorieta y calle lateral | 242 I | 231 I y III · 232 | |
+| Avenida con radar | 236 III | | |
+| Escuela | 176 III · 205 VI | 174 · 191 | |
+| Mercado | 270 · 261 I · 249 | | |
+| Vehículo de emergencia | 287 | | 286 |
+| Vuelta continua | 251 I | 253 | 251 (esperar detrás) · 298 II |
+| Cocheras | | 244 · 246 · 196 III | |
+| Calle que se incorpora | | 312 II | 247 IV · 265 I |
+| Vía de cuatro carriles | | 229 · 215 · 226 | 29 · 274 I (noche) · 281 (lluvia) |
+| Cruce sin señales | | 242 III | |
+| Cruce de ferrocarril | | 223 | |
+| Carretera | | 324 I | 257 XIII · 227 |
+| Ciclovía con calle lateral | | | 193 Quater |
+| Curva | | | 252 |
+| Vía de acceso controlado | | | 222 · 220 · 221 |
+| Obra con banderero | | | 322 I |
 
-**El prototipo se aprueba si:** en un celular real se distinguen las 13 faltas, tocar un auto en movimiento es cómodo y dan ganas de jugar otra vez.
+- **0 a 2 faltas por paso**, al azar, para que no se memorice. No se repite ninguna de las 3 calles anteriores.
+- **Difícil alterna noche y lluvia** en cada partida. Las faltas de luces solo salen de noche. La carga sin señalizar solo sale con lluvia, porque la regla citada aplica "durante el día".
+- **Burbujas en autos apagados** también en Medio y Difícil, para que verla nunca baste.
+- **Opciones sin empate:** si dos infracciones podrían sostenerse en la misma maniobra, no aparecen juntas. La lista está en `CERCANAS`, en `src/game/patrulla.ts`.
+- **El radar solo está en Fácil.** Deducir el exceso sin burbuja queda pendiente: sin ver la cifra sería una acusación discutible.
+- La patrulla circula por el carril derecho (art. 225) y en el radar va justo a 60; el infractor va a 83, 85 u 87 km/h.
 
-## 6. Etapas
+## 6. Avance
 
-1. Prototipo de 5 tramos. **Aquí decides si sigue, y se ajustan los valores 5 y 15.**
-2. Turno Fácil completo.
-3. Turnos Medio y Difícil, con noche y lluvia, hasta unos 12 tramos.
+Al llegar a 15 puntos se abre el siguiente turno y la partida sigue. Cada turno guarda su propio récord en el navegador. El récord del prototipo pasa a Fácil; si era de 15 o más, Medio queda abierto.
 
 ## 7. Riesgos
 
 - **Fluidez:** habrá más autos a la vez que en el modo Conductor y aún no se ha medido en un celular real.
 - **Tamaño:** desde arriba los autos son pequeños; el área táctil será mayor que el auto, y si dos se enciman gana el más cercano al dedo.
-- **Pausa gratis:** tocar y cancelar sirve para mirar con calma. Se acepta en el prototipo y se revisa al probarlo.
+- **Pausa gratis:** tocar y cancelar sirve para mirar con calma. Se acepta y se revisa al probarlo.
 - **Repeticiones seguidas:** varias omisiones juntas pueden cortar el ritmo.

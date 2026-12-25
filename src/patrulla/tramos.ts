@@ -9,101 +9,14 @@ import * as Z from '../engine/piezas';
 import type { P } from '../engine/trayecto';
 import { dibujo } from '../engine/yucatan';
 import { entornoGlorieta, materiales } from '../scenes/calles';
-import { acera, alNorte, alSur, auto, casas, DER, HX, IZQ, marcas, piso, quieto } from './calle';
+import { aparcado, APAGADO as apagado, acera, alNorte, alSur, auto, biciPiso, casas, DER, HX, IZQ, marcas, piso, quieto, VERDE } from './calle';
+import type { Nivel } from '../content/types';
+import { bulevar, cicloLateral, cocheras, emergencia, escuela, lateral, mercado } from './tramos-barrio';
+import { carretera, curva, ferrocarril, obra, viaRapida } from './tramos-carretera';
+import { continua, cruce, sinSenales } from './tramos-cruces';
 import type { Guion, Papel, Tramo } from './tipos';
 
-/** Tapete verde de la ciclovía con su raya blanca. */
-const VERDE = '#4caf78';
 const estacionado = 'Está estacionado donde se permite, así que no infringe.';
-const apagado = (que: string) => `Está estacionado y apagado. ${que} solo es infracción mientras se conduce.`;
-
-// ───────── 1. cruce con semáforo ─────────
-
-function cruce(): Tramo {
-  const m = materiales();
-  const [largo, HZ, ALTO, LINEA] = [100, 4, 11.2, 13.9];
-  const base = piso(largo);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) base.add(Z.esquina(m, sx, sz, HX, HZ, 4, 0, 44, largo / 2));
-  for (const s of [-1, 1]) {
-    base.add(Z.camellon(m, 0, s > 0 ? ALTO - 0.3 : -50.8, s > 0 ? 50.8 : -ALTO + 0.3, 1.5));
-    for (const x of [-4.25, 4.25]) base.add(Z.discontinua(m, [x, s * ALTO], [x, s * 50]));
-    base.add(Z.paso(m, 'x', -HX, HX, s * 9), Z.paso(m, 'z', -HZ, HZ, s * (HX + 5)));
-    base.add(Z.continua(m, (s * (HX + 0.75)) / 2, s * ALTO, HX - 0.75, 0.45), Z.continua(m, -s * (HX + 7.2), s * 2, 0.45, 4), Z.continua(m, s * (HX + 22), 0, 29, 0.16, m.amarillo));
-  }
-  casas(base, 1, HX, largo, 7, [[-26, 12]]);
-  casas(base, -1, HX, largo, 9, [[-13, 13]]);
-  base.add(E.palacioCanton(HX + 10, -13.3));
-  const luz = Z.semaforo(HX + 2.4, -6.2, 8.5);
-
-  const actores = {
-    gris: auto('#8d979f'), rojo: auto('#cf2a2a'), verde: auto('#2f8f5b'), azul: auto('#3f78c9'), arena: auto('#d9c08a'),
-    fila1: auto('#f1efe8'), fila2: auto('#e08a2e'), fila3: auto('#5b6f86'), peaton: Z.persona('#f2efe6', '#2f3f63'),
-  };
-  const grupo = new Group();
-  grupo.add(Z.fundir(base), luz, ...Object.values(actores));
-
-  const cruzaOeste: P[] = [[44, -2], [0, -2], [-44, -2]];
-  const cruzaEste: P[] = [[-44, 2], [0, 2], [44, 2]];
-  const alCruzar = 'Cruza con luz verde de su lado. No infringe.';
-  // Rojo de largo a largo: la patrulla espera y ve quién respeta la luz.
-  const VERDE_A = 16.4;
-  const izquierda: P[] = [[IZQ, 70], [IZQ, 30], [IZQ, 5], [1.6, 0.6], [-2, -1.8], [-9, -2], [-44, -2]];
-  const derecha: P[] = [[44, -2], [18, -2], [11, -2.3], [7.4, -4.4], [DER, -8.5], [DER, -14], [DER, -50]];
-  const rojo: Guion = {
-    id: 'rojo',
-    dura: VERDE_A + 11.8,
-    patrulla: alNorte(DER, [[-2, 62], [0, 50], [4, 26], [7, LINEA], [VERDE_A, LINEA], [VERDE_A + 2.8, 4], [VERDE_A + 10.8, -44], [VERDE_A + 13.8, -62]]),
-    animar: (t) => luz.luz(t < VERDE_A ? 'rojo' : 'verde'),
-    fijos: [
-      { actor: 'azul', pista: { ruta: cruzaOeste, claves: [[-1, 0], [4.4, 44], [9, 86]] }, porque: alCruzar, tienta: '308-I' },
-      { actor: 'arena', pista: { ruta: cruzaEste, claves: [[11.4, 0], [15.8, 46], [19.4, 86]] }, porque: alCruzar, tienta: '308-I' },
-    ],
-    ranuras: [
-      {
-        momento: 1,
-        faltas: [{ papeles: [{ actor: 'gris', falta: '308-I', desde: 5.9, pista: alNorte(IZQ, [[1, 56], [5.8, 11], [9.8, -26], [12.1, -49]]) }] }],
-        bien: [{ papeles: [{
-          actor: 'gris', tienta: '308-I', porque: 'Se detuvo antes de la línea y esperó la luz verde para dar vuelta.',
-          pista: { ruta: izquierda, direccional: 'izq', claves: [[1, [IZQ, 56]], [4.6, [IZQ, 24]], [6.6, [IZQ, LINEA]], [VERDE_A + 0.4, [IZQ, LINEA]], [VERDE_A + 3.6, [-2, -1.8]], [VERDE_A + 7.6, [-42, -2]]] },
-        }] }],
-      },
-      {
-        momento: 2,
-        faltas: [{ papeles: [
-          { actor: 'verde', falta: '241', desde: 9.8, pista: { ruta: derecha, direccional: 'der', claves: [[5.8, 0], [8.8, [15, -2]], [10, [7.4, -4.4]], [11.1, [DER, -9]], [14, [DER, -27]], [16.2, [DER, -48]]] } },
-          { actor: 'peaton', pista: { ruta: [[0, -9], [40, -9]], claves: [[-10, 0.2], [8.6, 0.2], [10.4, 3.6], [11.9, 3.6], [15, 9.4], [32, 38]] } },
-        ] }],
-        bien: [{ papeles: [
-          { actor: 'verde', tienta: '241', porque: 'Cedió el paso: esperó a que la persona terminara de cruzar.', pista: { ruta: derecha, direccional: 'der', claves: [[5.8, 0], [8.9, [14, -2]], [10.4, [8.2, -3.8]], [12.7, [8.2, -3.8]], [14.2, [DER, -10]], [16.2, [DER, -28]], [18.2, [DER, -49]]] } },
-          { actor: 'peaton', pista: { ruta: [[0, -9], [40, -9]], claves: [[-10, 0.2], [8.3, 0.2], [12.9, 8.6], [32, 38]] } },
-        ] }],
-      },
-    ],
-  };
-  // La luz cambia mientras alguien queda atravesado en el cruce.
-  const [ROJO_B, VERDE_B] = [6.4, 15.6];
-  const sigue = 'Avanza en la fila. Se detuvo fuera de la intersección, así que no infringe.';
-  const verde: Guion = {
-    id: 'verde',
-    dura: VERDE_B + 11.8,
-    patrulla: alNorte(DER, [[-2, 62], [0, 50], [4, 26], [7, LINEA], [VERDE_B, LINEA], [VERDE_B + 2.8, 4], [VERDE_B + 10.8, -44], [VERDE_B + 13.8, -62]]),
-    animar: (t) => luz.luz(t < 5 ? 'verde' : t < ROJO_B ? 'ambar' : t < VERDE_B ? 'rojo' : 'verde'),
-    fijos: [
-      { actor: 'arena', pista: { ruta: cruzaEste, claves: [[9.9, 0], [14.2, 44], [18, 86]] }, porque: alCruzar, tienta: '219' },
-    ],
-    ranuras: [{
-      momento: 1,
-      faltas: [{ papeles: [
-        { actor: 'rojo', falta: '219', desde: 4.6, pista: alNorte(IZQ, [[0.2, 61], [3.4, 24], [5.2, 6], [6.6, 0], [10.6, 0], [12, -6], [15, -30], [17.4, -49]]) },
-        { actor: 'fila1', porque: sigue, tienta: '219', pista: alNorte(IZQ, [[-30, -14.4], [9.8, -14.4], [11.2, -20], [13.4, -38], [14.6, -48]]) },
-        { actor: 'fila2', porque: sigue, tienta: '219', pista: alNorte(IZQ, [[-30, -20.6], [9.2, -20.6], [10.6, -27], [13, -48]]) },
-        { actor: 'fila3', porque: sigue, tienta: '219', pista: alNorte(DER, [[-30, -14.8], [9.5, -14.8], [11, -21], [13.8, -48]]) },
-      ] }],
-      bien: [{ papeles: [{ actor: 'rojo', tienta: '219', porque: 'Pasó en verde y había espacio para salir de la intersección.', pista: alNorte(IZQ, [[-0.2, 63], [3.9, 14], [7.5, -28], [9.4, -49]]) }] }],
-    }],
-  };
-  return { id: 'cruce', largo, cx: 2, grupo, actores, creibles: ['308-I', '241', '219', '218-II', '234-Bis'], guiones: [rojo, verde] };
-}
 
 // ───────── 2. calle comercial ─────────
 
@@ -191,15 +104,15 @@ function ciclovia(): Tramo {
 
   const ZP = 14;
   const abre = (de: number, a: number) => (t: number) => puerta.abrir(Math.max(0, Math.min(1, (t - de) * 2.5, (a - t) * 2.5)));
-  const quietoP = (z: number, actor: string): Papel => ({ actor, pista: quieto(X, z), apagado: true, porque: estacionado, tienta: '234-Bis' });
   const bici2 = alSur(-6.95, [[4.4, -29], [9, -20], [15, -8], [24, 10], [27, 16]]);
   const libre: P[] = [[-5.4, -110], [-5.4, -60], [-5.4, -34], [-4.4, -30], [-IZQ, -25], [-IZQ, -14], [-IZQ, -8], [-4, -2], [-5.4, 3], [-5.4, 60]];
   const unico: Guion = {
     id: 'unico',
     dura: 19.2,
     patrulla: alNorte(DER, [[-2, 62], [0, 50], [2, 38], [5, 21], [13, -19], [17.2, -38], [19.2, -50], [21.2, -62]]),
-    fijos: [quietoP(27, 'e1'), quietoP(3, 'e2'), quietoP(-33, 'e3')],
+    fijos: [],
     ranuras: [
+      aparcado('e1', quieto(X, 27), estacionado, '234-Bis'), aparcado('e2', quieto(X, 3), estacionado, '234-Bis'), aparcado('e3', quieto(X, -33), estacionado, '234-Bis'),
       {
         momento: 1,
         faltas: [{
@@ -238,24 +151,6 @@ function ciclovia(): Tramo {
   return { id: 'ciclovia', largo, cx: 3, grupo, actores, creibles: ['216', '234-Bis', '218-II', '265-VII', '232', '197-I'], guiones: [unico] };
 }
 
-function biciPiso(x: number, z: number) {
-  const map = dibujo(256, 256, (c) => {
-    c.strokeStyle = '#ffffff';
-    c.lineWidth = 16;
-    c.lineCap = c.lineJoin = 'round';
-    for (const cx of [62, 194]) { c.beginPath(); c.arc(cx, 160, 46, 0, 7); c.stroke(); }
-    c.beginPath();
-    c.moveTo(62, 160); c.lineTo(104, 86); c.lineTo(176, 86); c.lineTo(194, 160); c.moveTo(104, 86); c.lineTo(134, 160); c.lineTo(176, 86); c.moveTo(134, 160); c.lineTo(62, 160); c.moveTo(168, 60); c.lineTo(200, 60);
-    c.stroke();
-  });
-  const o = pinta(1.5, 1.5, x, z, null);
-  const mat = (o.material as ReturnType<typeof liso>).clone();
-  Object.assign(mat, { map, transparent: true });
-  o.material = mat;
-  o.position.y += 0.012;
-  return o;
-}
-
 // ───────── 4. glorieta y calle de salida ─────────
 
 function glorieta(): Tramo {
@@ -292,6 +187,7 @@ function glorieta(): Tramo {
   const EN_A: P[] = [[IZQ, 70], [IZQ, 40], [IZQ, 27], [2.6, 17]];
   const sale: P[] = [...EN_A, [3.7, 10.4], [5.3, 6.4], [7.6, 4.2], [11, 3.1], [16, 2.6], [24, IZQ], [44, IZQ]];
   const rodea: P[] = [...EN_A, [4, 10.4], [6.4, 5], [7.5, 0], [5.3, -5.3], [0, -7.5], [-5, -6.4], [-10.4, -4], [-17, -2.6], [-24, -IZQ], [-44, -IZQ]];
+  const porFuera: P[] = [[DER, 70], [DER, 40], [DER, 27], [6.4, 15], [9.2, 8], [11, 1.6], [9.4, -5.6], [4.6, -10], [-2, -10.6], [-8, -7.6], [-12.4, -5.2], [-18, -3.4], [-24, -IZQ], [-44, -IZQ]];
   const surOeste: P[] = [[-DER, -70], [-DER, -40], [-DER, -18], [-6.6, -13], [-8.2, -9], [-11.6, -6.9], [-17, -6.1], [-24, -DER], [-44, -DER]];
   const unico: Guion = {
     id: 'unico',
@@ -318,7 +214,18 @@ function glorieta(): Tramo {
       },
     ],
   };
-  return { id: 'glorieta', largo, cx: 3.4, grupo, actores, creibles: ['231-I-III', '242-I', '232', '241', '219'], guiones: [unico] };
+  // El auto espera en el carril derecho y entra antes que la patrulla.
+  const espera = (ruta: P[], direccional: 'izq' | 'der', ...claves: Pista['claves']): Pista => ({ ruta, direccional, claves: [[-30, [DER, 22.6]], [3, [DER, 22.6]], ...claves] });
+  const derecha: Guion = {
+    ...unico, id: 'derecha',
+    patrulla: { ruta: patrulla, claves: [[-2, [DER, 62]], [0, [DER, 50]], [3.4, [DER, 34]], [5.8, [DER, 24]], [9.4, [DER, 22.6]], [12.2, [8.6, 8]], [14.6, [10.6, -4.6]], [18, [DER, -20]], [23, [DER, -50]], [25, [DER, -62]]] },
+    ranuras: [{
+      momento: 1,
+      faltas: [{ papeles: [{ actor: 'corta', falta: '231-III', desde: 7.6, pista: espera(porFuera, 'izq', [5.2, [9.2, 8]], [7.2, [9.4, -5.6]], [8.8, [4.6, -10]], [12, [-8, -7.6]], [14.8, [-18, -3.4]], [18, [-42, -IZQ]]) }] }],
+      bien: [{ papeles: [{ actor: 'corta', tienta: '231-III', porque: 'Usa el carril derecho para salir a su derecha, como indica el art. 231.', pista: espera(lateral, 'der', [5.4, [8.2, 9]], [7.2, [17, 6.1]], [10.6, [42, DER]]) }] }],
+    }, unico.ranuras[2]],
+  };
+  return { id: 'glorieta', noPrimero: true, noTras: ['cocheras'], largo, cx: 3.4, grupo, actores, creibles: ['231-I-III', '231-III', '242-I', '232', '241', '219', '197-I'], guiones: [unico, derecha] };
 }
 
 // ───────── 5. avenida con radar ─────────
@@ -360,7 +267,7 @@ function radar(): Tramo {
       }] }],
     }],
   };
-  return { id: 'radar', largo, cx: 2, grupo, actores, creibles: ['236-III', '232', '197-I', '204-I', '219'], guiones: [unico] };
+  return { id: 'radar', noPrimero: true, largo, cx: 2, grupo, actores, creibles: ['236-III', '232', '197-I', '204-I', '219'], guiones: [unico] };
 }
 
 /** Señal de velocidad máxima: círculo rojo con el número. */
@@ -388,5 +295,16 @@ function limite60(x: number, z: number) {
   return g;
 }
 
-let todos: Tramo[] | null = null;
-export const tramos = () => (todos ??= [cruce(), comercial(), ciclovia(), glorieta(), radar()]);
+/** Calles de cada turno. Se construyen la primera vez que se usan. */
+const CALLES: [Nivel[], () => Tramo][] = [
+  [['facil', 'medio', 'dificil'], cruce], [['facil'], comercial], [['facil', 'medio'], ciclovia], [['facil', 'medio'], glorieta], [['facil'], radar],
+  [['facil', 'medio'], escuela], [['facil'], mercado], [['facil', 'dificil'], emergencia], [['facil', 'medio', 'dificil'], continua],
+  [['medio'], cocheras], [['medio', 'dificil'], lateral], [['medio', 'dificil'], bulevar], [['medio'], sinSenales], [['medio'], ferrocarril],
+  [['medio', 'dificil'], carretera], [['dificil'], cicloLateral], [['dificil'], curva], [['dificil'], viaRapida], [['dificil'], obra],
+];
+const hechas = new Map<() => Tramo, Tramo>();
+export const tramos = (turno: Nivel): Tramo[] => CALLES.filter(([ns]) => ns.includes(turno)).map(([, f]) => {
+  const t = hechas.get(f) ?? f();
+  hechas.set(f, t);
+  return t;
+});

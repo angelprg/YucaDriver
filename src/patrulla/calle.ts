@@ -1,11 +1,14 @@
 import { Group, Mesh, MeshBasicMaterial, CircleGeometry, PlaneGeometry, ShapeGeometry } from 'three';
 import type { Clave, Pista } from '../engine/escenario';
 import { liso } from '../engine/materiales';
-import { humo } from '../engine/objetos';
+import { haz as hazLargo } from '../engine/moviles';
+import { humo, pinta } from '../engine/objetos';
 import * as Z from '../engine/piezas';
 import type { P } from '../engine/trayecto';
 import * as Y from '../engine/yucatan';
+import { dibujo } from '../engine/yucatan';
 import { materiales } from '../scenes/calles';
+import type { Ranura } from './tipos';
 
 /** Media calzada de la avenida que comparten todos los tramos, y sus carriles. */
 export const HX = 7.75;
@@ -25,13 +28,19 @@ export function piso(largo: number): Group {
 
 /** Banqueta recta de z0 a z1. `bahia` la recorre hacia afuera; `corta` indica qué extremos dan a una calle. */
 export function acera(g: Group, lado: -1 | 1, z0: number, z1: number, bahia?: { z0: number; z1: number; fondo: number }, corta: [number, number] = [0, 0]) {
+  const l: P[] = [[HX, z0]];
+  if (bahia) l.push([HX, bahia.z0 - 2.4], [HX + bahia.fondo, bahia.z0], [HX + bahia.fondo, bahia.z1], [HX, bahia.z1 + 2.4]);
+  orilla(g, lado, [...l, [HX, z1]], corta);
+}
+
+/** Banqueta que sigue una línea cualquiera, de norte a sur. */
+export function orilla(g: Group, lado: -1 | 1, linea: P[], corta: [number, number] = [0, 0]) {
   const m = materiales();
+  const n = linea.length - 1;
   const capa = (d: number) => {
-    const x = HX + d;
-    const pts: P[] = [[x, z0 + corta[0] * d]];
-    if (bahia) pts.push([x, bahia.z0 - 2.4], [x + bahia.fondo, bahia.z0], [x + bahia.fondo, bahia.z1], [x, bahia.z1 + 2.4]);
-    pts.push([x, z1 - corta[1] * d], [FONDO, z1 - corta[1] * d], [FONDO, z0 + corta[0] * d]);
-    return Z.poligono(pts.map(([a, b]) => [a * lado, b]));
+    const [a, b] = [linea[0][1] + corta[0] * d, linea[n][1] - corta[1] * d];
+    const pts: P[] = linea.map(([x, z], i) => [x + d, i === 0 ? a : i === n ? b : z]);
+    return Z.poligono([...pts, [FONDO, b], [FONDO, a]].map(([x, z]) => [x * lado, z]));
   };
   g.add(Z.losa(capa(0), 0.16, liso('#ebe7dd')), Z.losa(capa(0.28), 0.18, m.banqueta), Z.losa(capa(2.4), 0.24, m.pasto));
 }
@@ -64,20 +73,38 @@ export function casas(g: Group, lado: -1 | 1, x: number, largo: number, semilla:
 const halo = [[0.34, 0.95], [0.75, 0.32]].map(([r, opacity]) => ({ r, m: new MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity, depthWrite: false, toneMapped: false }) }));
 const haz = new MeshBasicMaterial({ color: '#fff0b0', transparent: true, opacity: 0.3, depthWrite: false });
 
+/** Luz baja sobre el pavimento; solo se dibuja de noche. */
+const baja = hazLargo(8, 2.4, 0.34);
+const matBaja = baja.material as MeshBasicMaterial;
+matBaja.visible = false;
+export const deNoche = (si: boolean) => { matBaja.visible = si; };
+
 export interface Vehiculo extends Z.Auto { encender(si: boolean): void; humear(t: number): void }
 
 /**
  * Une las piezas de un auto por material, para que quepan muchos en pantalla, y le pone
  * luces y humo de escape, que solo se ven con el motor encendido.
  */
-export function ligero(a: Z.Auto, largo = 2.1, ancho = 0.56): Vehiculo {
+export const ligero = (a: Z.Auto, largo = 2.1, ancho = 0.56): Vehiculo => conMotor(fundido(a), largo, ancho);
+
+export function fundido(a: Z.Auto): Z.Auto {
   // Los resplandores de las direccionales se encienden aparte: no se unen.
   const sueltos = a.children.filter((o) => o instanceof Group && !o.visible);
   sueltos.forEach((o) => a.remove(o));
-  const g = new Group() as Vehiculo;
+  const g = new Group() as Z.Auto;
   g.add(...Z.fundir(a).children, ...sueltos);
+  g.frenar = a.frenar;
+  g.direccional = a.direccional;
+  g.rodar = () => {};
+  return g;
+}
+
+/** Pone luces y humo a un vehículo sin unir sus piezas, porque algunas se mueven o cambian. `faros`: cuáles sirven. */
+export function conMotor<T extends Z.Auto>(a: T, largo = 2.1, ancho = 0.56, faros: number[] = [-1, 1]): T & Vehiculo {
+  const g = a as T & Vehiculo;
+  g.userData.medio = [largo, ancho + 0.37];
   const luces = new Group();
-  for (const s of [-1, 1]) {
+  for (const s of faros) {
     for (const [i, { r, m }] of halo.entries()) {
       const o = new Mesh(new CircleGeometry(r, 18).rotateX(-Math.PI / 2), m);
       o.position.set(s * ancho, 0.98 + i * 0.01, -largo + 0.05);
@@ -87,14 +114,16 @@ export function ligero(a: Z.Auto, largo = 2.1, ancho = 0.56): Vehiculo {
     o.position.set(s * ancho, 0.05, -largo - 1.2);
     luces.add(o);
   }
+  if (faros.length > 1) {
+    const o = baja.clone();
+    o.position.z = 2.1 - largo;
+    luces.add(o);
+  }
   const escape = humo('#e4e6e8');
   escape.o.position.set(0.5, 0, largo + 0.1);
   escape.o.scale.setScalar(0.62);
   luces.add(escape.o);
   g.add(luces);
-  g.frenar = a.frenar;
-  g.direccional = a.direccional;
-  g.rodar = () => {};
   g.encender = (si) => { luces.visible = si; };
   g.humear = (t) => escape.animar(t);
   return g;
@@ -112,3 +141,43 @@ export const alNorte = (x: number, claves: [t: number, z: number][], direccional
 export const alSur = (x: number, claves: [t: number, z: number][], direccional?: Pista['direccional']): Pista => ({ ruta: sur(x), claves: claves.map(([t, z]): Clave => [t, z + 150]), direccional });
 /** Vehículo que no se mueve, con el frente al norte o al sur. */
 export const quieto = (x: number, z: number, alSurMira = false): Pista => ({ ruta: alSurMira ? [[x, z - 1], [x, z + 9]] : [[x, z + 1], [x, z - 9]], claves: [[-30, 1], [90, 1]] });
+/** Conductor de frente con teléfono, sin cinturón o sin falta alguna. */
+export const enMarcha = (momento: number, actor: string, pista: Pista, desde: number): Ranura => ({
+  momento, comun: true,
+  faltas: [{ papeles: [{ actor, pista, falta: '197-I', desde, burbuja: 'telefono' }] }, { papeles: [{ actor, pista, falta: '204-I', desde, burbuja: 'cinturon' }] }],
+  bien: [{ papeles: [{ actor, pista, porque: 'Conduce atento y con el cinturón puesto. No infringe.' }] }],
+});
+
+/** Estacionado y apagado: puede llevar una burbuja que ahí no es infracción (art. 197: "durante la conducción"). */
+export const APAGADO = (que: string) => `Está estacionado y apagado. ${que} solo es infracción mientras se conduce.`;
+const conBurbuja = { telefono: ['Usar el teléfono', '197-I'], cinturon: ['Ir sin cinturón', '204-I'] } as const;
+/** Auto estacionado que nunca infringe; a veces lleva burbuja, para que verla no baste. */
+export const aparcado = (actor: string, pista: Pista, porque: string, tienta: string): Ranura => ({
+  momento: 0, comun: true, faltas: [],
+  bien: [
+    { papeles: [{ actor, pista, apagado: true, porque, tienta }] },
+    ...(['telefono', 'cinturon'] as const).map((burbuja) => ({ papeles: [{ actor, pista, apagado: true, burbuja, porque: APAGADO(conBurbuja[burbuja][0]), tienta: conBurbuja[burbuja][1] }] })),
+  ],
+});
+
+/** Verde de la ciclovía. */
+export const VERDE = '#4caf78';
+
+/** Bicicleta pintada en la ciclovía. */
+export function biciPiso(x: number, z: number) {
+  const map = dibujo(256, 256, (c) => {
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 16;
+    c.lineCap = c.lineJoin = 'round';
+    for (const cx of [62, 194]) { c.beginPath(); c.arc(cx, 160, 46, 0, 7); c.stroke(); }
+    c.beginPath();
+    c.moveTo(62, 160); c.lineTo(104, 86); c.lineTo(176, 86); c.lineTo(194, 160); c.moveTo(104, 86); c.lineTo(134, 160); c.lineTo(176, 86); c.moveTo(134, 160); c.lineTo(62, 160); c.moveTo(168, 60); c.lineTo(200, 60);
+    c.stroke();
+  });
+  const o = pinta(1.5, 1.5, x, z, null);
+  const mat = (o.material as ReturnType<typeof liso>).clone();
+  Object.assign(mat, { map, transparent: true });
+  o.material = mat;
+  o.position.y += 0.012;
+  return o;
+}

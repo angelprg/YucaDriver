@@ -4,7 +4,7 @@ Juego educativo en 3D para celular vertical: decide en situaciones viales y cono
 
 **Estado:** 88 situaciones jugables (29 en Fácil, 30 en Medio y 29 en Difícil), en revisión.
 
-También incluye el prototipo del modo Patrulla (5 tramos y 13 infracciones), definido en `docs/03-modo-patrulla.md`. Su código está en `src/patrulla`.
+También incluye el modo Patrulla (tres turnos, 19 calles y 54 infracciones), definido en `docs/03-modo-patrulla.md`. Su código está en `src/patrulla`.
 
 ```bash
 npm install

@@ -1,6 +1,11 @@
 import { INFRACCIONES } from '../content/infracciones';
+import type { Nivel } from '../content/types';
 import * as P from '../game/patrulla';
 import { guardar } from '../game/guardado';
+import { NIVELES, siguienteNivel } from '../game/reglas';
+import { deNoche } from '../patrulla/calle';
+import { lluvia } from '../engine/moviles';
+import type { Ambiente } from '../patrulla/tipos';
 import { Ronda, type EnCalle } from '../patrulla/ronda';
 import { tramos } from '../patrulla/tramos';
 import { cita, esc, pts, type Juego } from './juego';
@@ -12,6 +17,11 @@ const ICONO = {
   telefono: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.8a11 11 0 0 0 5.7 5.7L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg>',
   cinturon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.4" r="3"/><path d="M5 21v-4a7 7 0 0 1 14 0v4M8 12l8 9"/><path class="no" d="M3 3l18 18"/></svg>',
 };
+const TURNO: Record<Nivel, [string, string]> = {
+  facil: ['Fácil', 'Reglas conocidas y poco tráfico'],
+  medio: ['Medio', 'Preferencias de paso y carriles'],
+  dificil: ['Difícil', 'De noche o con lluvia, con casos especiales'],
+};
 const NOMBRE = { telefono: 'Usa el teléfono', cinturon: 'Sin cinturón' };
 
 /** Modo Patrulla: observar, señalar y elegir la infracción. */
@@ -22,6 +32,9 @@ export class ModoPatrulla {
   private repaso = new Set<string>();
   private maximo = P.INICIO;
   private meta = false;
+  private turno: Nivel = 'facil';
+  /** La noche y la lluvia se alternan. */
+  private noche = Math.random() < 0.5;
   private burbujas = new Map<EnCalle, () => void>();
   private aviso = 0;
 
@@ -30,21 +43,27 @@ export class ModoPatrulla {
   presentar() {
     const { j } = this;
     j.pantalla('portada', `<h1 class="cartel chico">Patrulla</h1>
-      <section class="panel"><p class="lema">La patrulla avanza sola. Tú vigilas.</p>
+      <section class="panel turnos"><p class="lema">La patrulla avanza sola. Tú vigilas.</p>
         <ul class="pasos">
-          <li>Toca el auto que infringe y elige qué infracción cometió. Mientras eliges, todo se detiene.</li>
-          <li>Acertar suma 1. Señalar mal o dejar pasar una infracción resta 1.</li>
-          <li>Fíjate si el auto está en marcha: estacionado y apagado, la burbuja no es infracción.</li>
+          <li>Toca el auto que infringe y elige la infracción. Todo se detiene mientras eliges.</li>
+          <li>Acertar suma 1. Señalar mal o dejar pasar una resta 1. Empiezas con ${P.INICIO}; en 0 termina.</li>
+          <li>En un auto estacionado y apagado, la burbuja no es infracción.</li>
         </ul>
         <div class="burbujas-guia"><span><i class="burbuja">${ICONO.telefono}</i>${NOMBRE.telefono}</span><span><i class="burbuja">${ICONO.cinturon}</i>${NOMBRE.cinturon}</span><span><i class="burbuja num">60</i>Su velocidad</span></div>
-        <p class="nota">Empiezas con ${pts(P.INICIO)}. El turno termina en 0.${j.g.recordPatrulla ? ` Tu récord: ${j.g.recordPatrulla}.` : ''}</p>
-        <button class="principal" data-ir>Salir a patrullar</button><button class="texto" data-volver>Volver</button></section>`);
+        <div class="niveles">${NIVELES.map((n) => {
+          const abierto = j.g.turnos.includes(n);
+          return `<button class="nivel" data-turno="${n}" ${abierto ? '' : 'disabled'}><span><b>${TURNO[n][0]}</b>${abierto ? TURNO[n][1] : `Se abre con ${P.META} puntos en el anterior`}</span>${j.g.records[n] ? `<span class="marca">Récord<b>${j.g.records[n]}</b></span>` : ''}</button>`;
+        }).join('')}</div><button class="texto" data-volver>Volver</button></section>`);
     j.al('[data-volver]', () => j.portada());
-    j.al('[data-ir]', () => {
-      j.pantalla('portada', '<p class="cargando cartel chico">Preparando las calles…</p>');
-      // Deja que se pinte el aviso antes de construir las calles.
-      requestAnimationFrame(() => setTimeout(() => this.empezar(), 30));
-    });
+    j.al('[data-turno]', (b) => this.preparar(b.dataset.turno as Nivel));
+  }
+
+  private preparar(turno: Nivel) {
+    this.turno = turno;
+    this.noche = !this.noche;
+    this.j.pantalla('portada', '<p class="cargando cartel chico">Preparando las calles…</p>');
+    // Deja que se pinte el aviso antes de construir las calles.
+    requestAnimationFrame(() => setTimeout(() => this.empezar(), 30));
   }
 
   empezar(azar: () => number = Math.random) {
@@ -53,8 +72,15 @@ export class ModoPatrulla {
     this.cuentas = { acierto: 0, omitida: 0, equivocada: 0, inocente: 0 };
     this.repaso.clear();
     this.meta = false;
-    this.ronda = new Ronda(this.j.e, tramos(), { toca: (x) => this.señalar(x), escapa: (x) => this.escapo(x) }, azar);
-    this.j.e.cargar({ grupo: this.ronda.grupo, actores: {}, avisos: [], resultados: {}, encuadre: { x: 0, z0: -30, z1: 30 }, intro: { dura: 0, pistas: {}, camara: [[0, { x: 0, z: 0, d: 74 }]] } });
+    const ambiente: Ambiente | undefined = this.turno === 'dificil' ? (this.noche ? 'noche' : 'lluvia') : undefined;
+    deNoche(ambiente === 'noche');
+    this.ronda = new Ronda(this.j.e, tramos(this.turno), { toca: (x) => this.señalar(x), escapa: (x) => this.escapo(x) }, this.turno, ambiente, azar);
+    const agua = ambiente === 'lluvia' ? lluvia(0, -14) : null;
+    if (agua) this.ronda.grupo.add(agua.o);
+    this.j.e.cargar({ ambiente, niebla: ambiente === 'lluvia' ? [12, 110] : undefined, animar: (t) => {
+      agua?.animar(t);
+      agua?.o.position.setZ(this.ronda.patrulla.position.z);
+    }, grupo: this.ronda.grupo, actores: {}, avisos: [], resultados: {}, encuadre: { x: 0, z0: -30, z1: 30 }, intro: { dura: 0, pistas: {}, camara: [[0, { x: 0, z: 0, d: 74 }]] } });
     this.calle();
     this.j.e.conducir((dt) => {
       const v = this.ronda.avanzar(dt);
@@ -149,7 +175,9 @@ export class ModoPatrulla {
       const { conducta, articulo } = INFRACCIONES[op];
       const primera = !this.meta && this.puntos >= P.META;
       this.meta ||= primera;
-      this.calle(1, primera ? `<b>¡Llegaste a ${P.META}!</b> Aquí se abrirá el turno Medio. Sigue por tu récord.` : `<b>+1</b> ${esc(conducta)}. ${esc(articulo)}`);
+      if (primera) this.abrir();
+      const sig = siguienteNivel(this.turno);
+      this.calle(1, primera ? `<b>¡Llegaste a ${P.META}!</b> ${sig ? `Se abrió el turno ${TURNO[sig][0]}` : 'Dominas los tres turnos'}. Sigue por tu récord.` : `<b>+1</b> ${esc(conducta)}. ${esc(articulo)}`);
       return;
     }
     this.anotar(comete ? 'equivocada' : 'inocente', x.p.falta && comete ? x.p.falta : op);
@@ -204,11 +232,19 @@ export class ModoPatrulla {
 
   // ───────── final ─────────
 
+  private abrir() {
+    const { g } = this.j;
+    const sig = siguienteNivel(this.turno);
+    if (!sig || g.turnos.includes(sig)) return;
+    g.turnos = [...g.turnos, sig];
+    guardar(g);
+  }
+
   private record() {
     const { g } = this.j;
-    const nuevo = this.maximo > Math.max(g.recordPatrulla, P.INICIO);
+    const nuevo = this.maximo > Math.max(g.records[this.turno] ?? 0, P.INICIO);
     if (nuevo) {
-      g.recordPatrulla = this.maximo;
+      g.records = { ...g.records, [this.turno]: this.maximo };
       guardar(g);
     }
     return nuevo;
@@ -217,16 +253,18 @@ export class ModoPatrulla {
   private resultado() {
     const nuevo = this.record();
     const { cuentas: c, j } = this;
+    const sig = siguienteNivel(this.turno);
     this.cerrar();
     j.e.detener();
     const fila = (n: number, t: string) => `<dt>${t}</dt><dd>${n}</dd>`;
-    j.pantalla('hoja', `<section class="lectura"><header class="veredicto mal"><h1>Fin del turno</h1></header>
-      <p class="marcador"><b>${this.maximo}</b> ${nuevo ? 'puntos, tu nuevo récord' : `puntos como máximo${j.g.recordPatrulla ? `. Tu récord: ${j.g.recordPatrulla}` : ''}`}</p>
+    j.pantalla('hoja', `<section class="lectura"><header class="veredicto mal"><h1>Fin del turno ${TURNO[this.turno][0]}</h1></header>
+      <p class="marcador"><b>${this.maximo}</b> ${nuevo ? 'puntos, tu nuevo récord' : `puntos como máximo${j.g.records[this.turno] ? `. Tu récord: ${j.g.records[this.turno]}` : ''}`}</p>
       <dl class="cuentas">${fila(c.acierto, 'Detectadas')}${fila(c.omitida, 'Se te pasaron')}${fila(c.equivocada, 'Infracción equivocada')}${fila(c.inocente, 'Señalaste a quien no infringía')}</dl>
       <h2>Para repasar</h2>
       ${[...this.repaso].map((id) => `<details><summary>${esc(INFRACCIONES[id].conducta)}</summary>${INFRACCIONES[id].citas.map(cita).join('')}</details>`).join('')}</section>
-      <footer class="pie"><button class="principal" data-otra>Otro turno</button><button class="texto" data-menu>Menú</button></footer>`);
-    j.al('[data-otra]', () => this.empezar());
+      <footer class="pie">${sig && j.g.turnos.includes(sig) ? `<button class="principal" data-sig>Ir al turno ${TURNO[sig][0]}</button><button class="texto" data-otra>Repetir</button>` : '<button class="principal" data-otra>Otra vez</button>'}<button class="texto" data-menu>Menú</button></footer>`);
+    j.al('[data-otra]', () => this.preparar(this.turno));
+    j.al('[data-sig]', () => this.preparar(sig!));
     j.al('[data-menu]', () => j.portada());
   }
 }

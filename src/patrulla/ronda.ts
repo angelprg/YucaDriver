@@ -3,10 +3,11 @@ import { alistar, poner, type Escenario, type PistaLista, type Vista } from '../
 import { patrulla as autoPatrulla } from '../engine/moviles';
 import type { Auto, Persona } from '../engine/piezas';
 import { interpolar } from '../engine/trayecto';
-import { elegirVariantes, faltaDe } from '../game/patrulla';
+import type { Nivel } from '../content/types';
+import { elegirVariantes, entra, faltaDe, vale } from '../game/patrulla';
 import { barajar } from '../game/reglas';
 import { ligero, type Vehiculo } from './calle';
-import type { Guion, Papel, Tramo, Variante } from './tipos';
+import type { Ambiente, Guion, Papel, Tramo, Variante } from './tipos';
 
 const [ALTURA, DELANTE] = [74, 12.5];
 const listas = new WeakMap<object, PistaLista>();
@@ -48,22 +49,26 @@ export class Ronda {
   private recientes: string[] = [];
   private anillo = new Mesh(new RingGeometry(2.75, 3.15, 40).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: '#ffd62e', toneMapped: false, transparent: true, depthTest: false }));
 
-  constructor(private e: Escenario, private tramos: Tramo[], private oyente: Oyente, private azar: () => number = Math.random) {
+  constructor(private e: Escenario, private tramos: Tramo[], private oyente: Oyente, private turno: Nivel = 'facil', private ambiente?: Ambiente, private azar: () => number = Math.random) {
     this.grupo.add(this.patrulla, this.anillo);
     this.anillo.visible = false;
     this.patrulla.encender(true);
-    // La glorieta y el radar empiezan antes de que la patrulla entre: no pueden ser el primer tramo.
-    this.sumar(barajar(tramos.filter((t) => t.id !== 'glorieta' && t.id !== 'radar'), azar)[0]);
+    this.sumar(barajar(tramos.filter((t) => !t.noPrimero && this.guiones(t).length), azar)[0]);
     this.sumar();
   }
 
+  private guiones(t: Tramo) { return t.guiones.filter((g) => entra(g, this.turno) && (!g.solo || g.solo === this.ambiente)); }
+
   private sumar(tramo?: Tramo) {
     const previo = this.cadena.at(-1);
-    const usados = this.cadena.slice(-2).map((x) => x.tramo);
-    tramo ??= barajar(this.tramos.filter((t) => !usados.includes(t)), this.azar)[0];
-    const guion = tramo.guiones[Math.floor(this.azar() * tramo.guiones.length)];
-    const variantes = elegirVariantes(guion, this.recientes, this.azar);
-    this.recientes = [...this.recientes, ...variantes.flatMap((v) => faltaDe(v) ?? [])].slice(-5);
+    const usados = this.cadena.slice(-3).map((x) => x.tramo);
+    tramo ??= this.siguiente(usados);
+    const posibles = this.guiones(tramo);
+    const nuevos = posibles.filter((g) => !this.vistos.includes(g));
+    const guion = barajar(nuevos.length ? nuevos : posibles, this.azar)[0];
+    this.vistos = [...this.vistos, guion].slice(-9);
+    const variantes = elegirVariantes(guion, this.recientes, this.azar, (f) => vale(f, this.turno));
+    this.recientes = [...this.recientes, ...variantes.flatMap((v) => faltaDe(v) ?? [])].slice(-8);
     const el: Eslabon = {
       tramo, guion, variantes, papeles: [],
       inicio: previo ? previo.inicio + previo.guion.dura : 0,
@@ -79,6 +84,13 @@ export class Ronda {
     this.grupo.add(tramo.grupo);
     this.cadena.push(el);
   }
+
+  /** Prefiere las calles con algo que no se ha visto. */
+  private siguiente(usados: Tramo[]) {
+    const l = barajar(this.tramos.filter((t) => !usados.includes(t) && !t.noTras?.includes(usados.at(-1)?.id ?? '') && this.guiones(t).length), this.azar);
+    return l.find((t) => this.guiones(t).some((g) => !this.vistos.includes(g))) ?? l[0];
+  }
+  private vistos: Guion[] = [];
 
   private get actual() {
     return this.cadena.filter((x) => this.t >= x.inicio).at(-1) ?? this.cadena[0];
@@ -195,7 +207,7 @@ export class Ronda {
       if (!esVehiculo(x.o) || !(x.p.falta || x.p.porque)) continue;
       const c = this.lugar(x, 0.6);
       if (!c) continue;
-      const eje = new Vector3(0, 0, 1.9).applyEuler(x.o.rotation);
+      const eje = new Vector3(0, 0, (x.o.userData.medio?.[0] ?? 2.1) - 0.2).applyEuler(x.o.rotation);
       const [a, b] = [this.e.enPantalla(c.clone().add(eje)), this.e.enPantalla(c.clone().sub(eje))];
       const [dx, dy] = [b.x - a.x, b.y - a.y];
       const u = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / (dx * dx + dy * dy || 1)));

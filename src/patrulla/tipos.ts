@@ -24,6 +24,8 @@ export interface Variante { papeles: Papel[]; animar?(t: number): void }
 export interface Ranura {
   /** Dos hechos con el mismo momento nunca infringen a la vez. */
   momento: number;
+  /** Aparece en calles de cualquier turno, así que no decide en cuál entra el guion. */
+  comun?: boolean;
   faltas: Variante[];
   bien: Variante[];
 }
@@ -38,10 +40,18 @@ export interface Guion {
   animar?(t: number): void;
   /** Segundos en que se mide la velocidad con el radar. */
   radar?: [de: number, a: number, limite: number];
+  /** Solo ocurre con este ambiente. */
+  solo?: Ambiente;
 }
+
+export type Ambiente = 'noche' | 'lluvia';
 
 export interface Tramo {
   id: string;
+  /** Algo empieza antes de que la patrulla entre, así que no puede abrir el recorrido. */
+  noPrimero?: boolean;
+  /** Calles que no pueden ir justo antes: su tráfico alcanzaría a los autos que aquí esperan. */
+  noTras?: string[];
   largo: number;
   /** Centro horizontal de la cámara. */
   cx: number;

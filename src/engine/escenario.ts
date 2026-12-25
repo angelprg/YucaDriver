@@ -12,6 +12,8 @@ export interface Pista {
   ruta: P[] | Trayecto;
   claves: Clave[];
   direccional?: Luces;
+  /** Segundos en que circula en reversa. */
+  reversa?: [de: number, a: number];
 }
 export interface Vista { x: number; z: number; d: number }
 /** Zona que debe quedar completa en pantalla, de z0 (lejos) a z1 (cerca). La distancia se calcula. */
@@ -45,6 +47,8 @@ export interface Mundo {
   /** Zonas tocables. `letra` es el lugar de su etiqueta; por omisión, al inicio del carril. */
   carriles?: { id: string; x: number; z: number; ancho: number; largo: number; letra?: P }[];
   ambiente?: 'noche' | 'lluvia';
+  /** Distancias de la niebla más allá de la cámara, si la de ambiente estorba. */
+  niebla?: [cerca: number, lejos: number];
   /** Movimiento continuo, como torretas o lluvia. Recibe segundos. */
   animar?(t: number): void;
 }
@@ -72,7 +76,8 @@ export function poner(o: Auto | Persona, { ruta, ts, ss, pista }: PistaLista, t:
   const s = interpolar(ts, ss, t);
   const antes = interpolar(ts, ss, t - 0.08);
   ruta.en(s, P0);
-  ruta.en(Math.min(s + 0.4, ruta.largo), P1);
+  const atras = pista.reversa && t >= pista.reversa[0] && t < pista.reversa[1] && s > 0.4;
+  ruta.en(atras ? s - 0.4 : Math.min(s + 0.4, ruta.largo), P1);
   if (P1.distanceTo(P0) < 0.1) P1.copy(P0).multiplyScalar(2).sub(ruta.en(ruta.largo - 0.4, P2));
   o.position.set(P0.x, 0, P0.z);
   o.rotation.set(0, Math.atan2(P0.x - P1.x, P0.z - P1.z), 0);
@@ -322,7 +327,7 @@ export class Escenario {
     this.mundo?.animar?.(ms / 1000);
     // La niebla depende de la distancia de la cámara. Con lluvia, el fondo de lo visible se pierde.
     const lluvia = this.mundo?.ambiente === 'lluvia';
-    Object.assign(this.escena.fog as Fog, { near: this.vista.d + (lluvia ? -4 : 80), far: this.vista.d + (lluvia ? 34 : 210) });
+    Object.assign(this.escena.fog as Fog, { near: this.vista.d + (this.mundo?.niebla?.[0] ?? (lluvia ? -4 : 80)), far: this.vista.d + (this.mundo?.niebla?.[1] ?? (lluvia ? 34 : 210)) });
     const k = reducirMovimiento() ? 1 : Math.min(1, dt * 7);
     this.margen += (this.margenMeta - this.margen) * k;
     this.techo += (this.techoMeta - this.techo) * k;
