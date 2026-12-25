@@ -112,7 +112,7 @@ export class Juego {
     this.e.pasear({ x: 2, z: 3, d: 72 });
     this.pantalla('portada', `
       <h1 class="cartel">YucaDriver</h1>
-      <section class="panel">
+      <section class="panel inicio">
         <p class="lema">Decide al volante. Conoce el reglamento.</p>
         <fieldset><legend>Criterio legal del modo Conductor</legend>
           ${(Object.keys(NOMBRE_CRITERIO) as Criterio[]).map((c) => `
@@ -122,6 +122,7 @@ export class Juego {
         <div class="modos"><button class="principal" data-jugar>Conductor</button><button class="principal azul" data-patrulla>Patrulla</button></div>
         <div class="par"><button class="texto" data-ayuda>Cómo se juega</button>
         <button class="texto" data-sonido aria-pressed="${this.g.sonido}">Sonido: ${this.g.sonido ? 'sí' : 'no'}</button></div>
+        <p class="nota">Juego educativo no oficial. No sustituye al reglamento ni es asesoría jurídica.</p>
       </section>`);
     this.ui.querySelectorAll<HTMLInputElement>('[name=criterio]').forEach((i) =>
       i.addEventListener('change', () => {

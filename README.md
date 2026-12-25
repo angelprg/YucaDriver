@@ -14,6 +14,10 @@ npm run build         # sitio estático en dist/
 npm run build:single  # un solo HTML en dist-single/
 ```
 
+## Publicación
+
+`.github/workflows/pages.yml` corre las pruebas y compila en cada push. Publica el sitio solo desde la rama predeterminada, con el repositorio público y Pages activado (Settings → Pages → Source: GitHub Actions).
+
 | Carpeta | Contenido |
 |---|---|
 | `src/content` | Situaciones e infracciones con cita, página, gravedad y multa |
