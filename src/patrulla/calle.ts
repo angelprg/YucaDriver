@@ -160,6 +160,31 @@ export const aparcado = (actor: string, pista: Pista, porque: string, tienta: st
   ],
 });
 
+/**
+ * Señal para quien llega por una calle lateral desde la derecha: mira hacia ese auto, no hacia
+ * la patrulla, y su texto se repite pintado en el carril que debe obedecerla.
+ */
+export function paraLateral(senal: Group, x: number, z: number, texto: string, carril: [x: number, z: number]): Group {
+  const g = new Group();
+  const giro = new Group();
+  // De perfil casi no se vería desde arriba: se recuesta un poco más que las otras.
+  senal.children[1].rotation.x = -1;
+  giro.add(senal);
+  giro.position.set(x, 0, z);
+  giro.rotation.y = Math.PI / 2;
+  const map = dibujo(512, 256, (c) => {
+    c.fillStyle = '#f4f4ef';
+    c.font = '800 200px Poppins, sans-serif';
+    c.textAlign = 'center';
+    c.fillText(texto, 256, 200, 500);
+  });
+  const piso = new Mesh(new PlaneGeometry(4.6, 2.3).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map, transparent: true, alphaTest: 0.4 }));
+  piso.position.set(carril[0], 0.036, carril[1]);
+  piso.rotation.y = Math.PI / 2;
+  g.add(giro, piso);
+  return g;
+}
+
 /** Verde de la ciclovía. */
 export const VERDE = '#4caf78';
 

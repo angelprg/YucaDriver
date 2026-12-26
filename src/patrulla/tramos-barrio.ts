@@ -9,7 +9,7 @@ import * as Z from '../engine/piezas';
 import type { P } from '../engine/trayecto';
 import * as E from '../engine/emblemas';
 import { materiales } from '../scenes/calles';
-import { aparcado, acera, alNorte, alSur, auto, biciPiso, casas, conMotor, DER, enMarcha, fundido, HX, IZQ, ligero, marcas, orilla, piso, quieto, VERDE } from './calle';
+import { paraLateral, aparcado, acera, alNorte, alSur, auto, biciPiso, casas, conMotor, DER, enMarcha, fundido, HX, IZQ, ligero, marcas, orilla, piso, quieto, VERDE } from './calle';
 import type { Guion, Papel, Ranura, Tramo } from './tipos';
 
 const ESTACIONADO = 'Está estacionado donde se permite, así que no infringe.';
@@ -248,7 +248,7 @@ export function lateral(): Tramo {
   casas(base, -1, HX, largo, 72);
   base.add(E.casasCamara(HX + 15, -29));
   const ceda = new Group();
-  ceda.add(Z.fundir((() => { const g = new Group(); g.add(O.senalCeda(HX + 1.9, ZS - 4.9), Z.continua(m, HX + 1.1, ZS, 0.45, 6)); return g; })()));
+  ceda.add(Z.fundir((() => { const g = new Group(); g.add(paraLateral(O.senalCeda(0, 0), HX + 1.9, ZS - 4.9, 'CEDA', [HX + 3.2, ZS]), Z.continua(m, HX + 1.1, ZS, 0.45, 6)); return g; })()));
   const actores = { entra: auto('#e07b2f'), va: auto('#3f78c9'), cerca: auto('#5d3f8f'), e1: auto('#f1efe8'), e2: auto('#b8433a') };
   const guion = (id: string, falta: string, conSenal: boolean, porque: string): Guion => ({
     id, dura: 22.6,

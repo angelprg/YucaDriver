@@ -9,7 +9,7 @@ import * as Z from '../engine/piezas';
 import type { P } from '../engine/trayecto';
 import { dibujo } from '../engine/yucatan';
 import { entornoGlorieta, materiales } from '../scenes/calles';
-import { aparcado, APAGADO as apagado, acera, alNorte, alSur, auto, biciPiso, casas, DER, HX, IZQ, marcas, piso, quieto, VERDE } from './calle';
+import { paraLateral, aparcado, APAGADO as apagado, acera, alNorte, alSur, auto, biciPiso, casas, DER, HX, IZQ, marcas, piso, quieto, VERDE } from './calle';
 import type { Nivel } from '../content/types';
 import { bulevar, cicloLateral, cocheras, emergencia, escuela, lateral, mercado } from './tramos-barrio';
 import { carretera, curva, ferrocarril, obra, viaRapida } from './tramos-carretera';
@@ -173,7 +173,7 @@ function glorieta(): Tramo {
   }
   entornoGlorieta(base, HX, 49, true);
   // Calle lateral con alto, antes de la glorieta.
-  base.add(Z.continua(m, HX + 1.1, 37.25, 0.45, 6), senalAlto(HX + 1.7, 33));
+  base.add(Z.continua(m, HX + 1.1, 37.25, 0.45, 6), paraLateral(senalAlto(0, 0), HX + 1.7, 33, 'ALTO', [HX + 3.2, 37.25]));
 
   const actores = {
     lateral: auto('#e07b2f'), corta: auto('#d8232a'), camellon: auto('#2e8b84'), viene: auto('#8d979f'), otro: auto('#ece8dc'),
