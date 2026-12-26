@@ -23,5 +23,6 @@ function nota(f: number, de: number, dura: number, tipo: OscillatorType = 'trian
 
 export const toque = () => nota(520, 0, 0.07, 'sine', 0.07);
 export const acierto = () => [523, 659, 784].forEach((f, i) => nota(f, i * 0.09, 0.22));
+export const triunfo = () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => nota(f, i * 0.12, 0.3));
 export const error = () => { nota(233, 0, 0.2); nota(175, 0.15, 0.34); };
 export const golpe = () => nota(130, 0, 0.28, 'square', 0.16, 42);

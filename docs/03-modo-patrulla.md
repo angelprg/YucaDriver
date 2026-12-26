@@ -18,7 +18,7 @@ La patrulla recorre la calle sola. El jugador observa el tráfico, toca el auto 
 | Recorrido | Tramos hechos a mano que se encadenan al azar |
 | Infracciones | Todas las observables, solo con etiqueta C (reglas claras) |
 | Puntos | Acierto +1; auto que no infringió, infracción equivocada u omisión −1 |
-| Marcador | Empieza en 5; en 0 termina; en 15 abre el siguiente turno y se sigue por récord |
+| Marcador | Empieza en 5; en 0 termina; en 15 felicita y pasa al siguiente turno; quedarse por el récord es opcional |
 | Omisión | Repetición en cuanto el auto sale de vista, con el auto marcado y la regla |
 | Celular y cinturón | Burbuja sobre el auto; también aparece en autos estacionados y apagados, donde no es falta |
 | Turnos | Fácil, Medio y Difícil, por complejidad de la regla y cantidad de tráfico |
@@ -98,7 +98,7 @@ Cada turno usa solo las calles que muestran algo que se estrena en él. Dentro d
 
 ## 6. Avance
 
-Al llegar a 15 puntos se abre el siguiente turno y la partida sigue. Cada turno guarda su propio récord en el navegador. El récord del prototipo pasa a Fácil; si era de 15 o más, Medio queda abierto.
+Al llegar a 15 puntos el juego se pausa, felicita y lleva al siguiente turno, que empieza de nuevo con 5 puntos. También se puede seguir en el mismo turno por el récord. En Difícil felicita por completar los tres. Cada turno guarda su propio récord en el navegador. El récord del prototipo pasa a Fácil; si era de 15 o más, Medio queda abierto.
 
 ## 7. Riesgos
 
