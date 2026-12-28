@@ -170,14 +170,11 @@ export class ModoPatrulla {
     const comete = this.ronda.infringe(x);
     if (comete && op === x.p.falta) {
       this.anotar('acierto', op);
+      if (!this.meta && this.puntos >= P.META) return this.felicitar(x);
       S.acierto();
       this.ronda.seguir();
       const { conducta, articulo } = INFRACCIONES[op];
-      const primera = !this.meta && this.puntos >= P.META;
-      this.meta ||= primera;
-      if (primera) this.abrir();
-      const sig = siguienteNivel(this.turno);
-      this.calle(1, primera ? `<b>¡Llegaste a ${P.META}!</b> ${sig ? `Se abrió el turno ${TURNO[sig][0]}` : 'Dominas los tres turnos'}. Sigue por tu récord.` : `<b>+1</b> ${esc(conducta)}. ${esc(articulo)}`);
+      this.calle(1, `<b>+1</b> ${esc(conducta)}. ${esc(articulo)}`);
       return;
     }
     this.anotar(comete ? 'equivocada' : 'inocente', x.p.falta && comete ? x.p.falta : op);
@@ -231,6 +228,35 @@ export class ModoPatrulla {
   }
 
   // ───────── final ─────────
+
+  /** Al llegar a la meta: felicita, abre el siguiente turno y lleva a él. */
+  private felicitar(x: EnCalle) {
+    this.meta = true;
+    this.abrir();
+    this.record();
+    S.triunfo();
+    const { j, cuentas: c } = this;
+    this.ronda.pausar(x, '#19a04f');
+    const [nombre] = TURNO[this.turno];
+    const sig = siguienteNivel(this.turno);
+    const errores = c.omitida + c.equivocada + c.inocente;
+    j.pantalla('patrulla', `${this.barra(1)}<div class="confeti" aria-hidden="true">${'<i></i>'.repeat(24)}</div><section class="panel felicidades"><h1>¡Felicidades!</h1>
+      <p>${sig ? `Completaste el turno ${nombre} con ${pts(this.puntos)}.` : `Llegaste a ${pts(this.puntos)} en Difícil: completaste los tres turnos.`}</p>
+      <p class="nota">Detectaste ${c.acierto} ${c.acierto === 1 ? 'infracción' : 'infracciones'} y tuviste ${errores} ${errores === 1 ? 'error' : 'errores'}.</p>
+      ${sig ? `<p class="regla sigue"><b>Sigue el turno ${TURNO[sig][0]}</b>${TURNO[sig][1]}</p><button class="principal" data-sig>Ir al turno ${TURNO[sig][0]}</button>` : ''}
+      <button class="${sig ? 'texto' : 'principal'}" data-aqui>${sig ? 'Quedarme aquí' : 'Seguir'} por mi récord</button>${sig ? '' : '<button class="texto" data-menu>Menú</button>'}</section>`);
+    j.al('[data-salir]', () => this.salir());
+    j.al('[data-menu]', () => this.salir());
+    j.al('[data-sig]', () => {
+      this.cerrar();
+      j.e.detener();
+      this.preparar(sig!);
+    });
+    j.al('[data-aqui]', () => {
+      this.ronda.seguir();
+      this.calle();
+    });
+  }
 
   private abrir() {
     const { g } = this.j;
